@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart';
-import 'package:micro_tasker/core/database/tables/users.dart';
 import 'package:uuid/uuid.dart';
 
 @DataClassName('LocalProject')

@@ -8,10 +8,5 @@ class RouteNames {
   static const String othersProfilePage = '/profiles';
   static const String connectionsPage = '/connections';
 
-  // Others
-  static const String feedbackPage = '/feedback';
-  static const String termsAndConditionsPage = '/terms-and-conditions';
-  static const String informationsPage = '/informations';
-  static const String hireUsPage = '/hire-us';
-  static const String reportPage = '/report';
+
 }

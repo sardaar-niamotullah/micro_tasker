@@ -1,10 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:micro_tasker/core/constants/app_limits.dart';
 import 'package:micro_tasker/core/constants/project_colors.dart';
 import 'package:micro_tasker/core/constants/asset_paths.dart';
 import 'package:micro_tasker/core/shared_files/buttons/action_button.dart';
-import 'package:micro_tasker/core/shared_files/widgets/go_premium_dialog.dart';
 import 'package:micro_tasker/core/utils/container_design_utils.dart';
 import 'package:micro_tasker/core/utils/duration_text_utils.dart';
 import 'package:micro_tasker/core/utils/text_utils.dart';
@@ -18,13 +15,11 @@ class ProjectInfoTile extends StatelessWidget {
     this.project,
     this.durationInSeconds,
     required this.tileColor,
-    this.isLocked = false,
   });
 
   final ProjectModel? project;
   final int? durationInSeconds;
   final Color tileColor;
-  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -56,15 +51,7 @@ class ProjectInfoTile extends StatelessWidget {
               width: 28,
               height: 28,
               decoration: BoxDecoration(shape: .circle, color: resolvedColor),
-              child: !isLocked
-                  ? null
-                  : Center(
-                      child: SvgPicture.asset(
-                        AssetPaths.lock,
-                        height: 12,
-                        colorFilter: .mode(scheme.onTertiary, .srcIn),
-                      ),
-                    ),
+              child: null,
             ),
           ),
           const SizedBox(width: 6),
@@ -86,9 +73,7 @@ class ProjectInfoTile extends StatelessWidget {
                   backgroundColor: scheme.primary.withValues(alpha: .1),
                   onTap: () => showDialog(
                     context: context,
-                    builder: (_) => isLocked
-                        ? GoPremiumDialog(message: projectLimitMessage)
-                        : AddOrUpdateProjectDialog(project: project),
+                    builder: (_) => AddOrUpdateProjectDialog(project: project),
                   ),
                 ),
                 const SizedBox(width: 6),

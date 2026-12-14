@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
-import 'package:micro_tasker/core/database/tables/users.dart';
 import 'package:micro_tasker/core/shared_files/enums/user_preference_enums.dart';
 
 /// One row per account on this device. Local only, never synced.

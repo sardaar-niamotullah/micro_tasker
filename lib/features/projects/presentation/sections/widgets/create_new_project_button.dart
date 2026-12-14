@@ -1,10 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:micro_tasker/core/constants/app_limits.dart';
 import 'package:micro_tasker/core/constants/asset_paths.dart';
-import 'package:micro_tasker/core/shared_files/cubits/premium_cubit.dart';
-import 'package:micro_tasker/core/shared_files/widgets/go_premium_dialog.dart';
 import 'package:micro_tasker/core/theme/theme.dart';
 import 'package:micro_tasker/core/utils/container_design_utils.dart';
 import 'package:micro_tasker/core/utils/text_utils.dart';
@@ -27,15 +24,10 @@ class CreateNewProjectButton extends StatelessWidget {
             ProjectLoading s => s.projects?.length ?? 0,
             _ => 0,
           };
-          final canAdd =
-              context.read<PremiumCubit>().isPremium ||
-              count < freeProjectLimit;
 
           showDialog(
             context: context,
-            builder: (_) => canAdd
-                ? const AddOrUpdateProjectDialog()
-                : GoPremiumDialog(message: projectLimitMessage),
+            builder: (_) => const AddOrUpdateProjectDialog(),
           );
         },
         mouseCursor: SystemMouseCursors.click,

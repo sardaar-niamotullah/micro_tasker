@@ -9,13 +9,11 @@ class ThemeColorSwitchButton extends StatelessWidget {
     required this.themeColor,
     required this.onTap,
     this.isActive = false,
-    this.isLocked = false,
   });
 
   final Color themeColor;
   final VoidCallback onTap;
   final bool isActive;
-  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -30,20 +28,14 @@ class ThemeColorSwitchButton extends StatelessWidget {
           width: 22,
           decoration: BoxDecoration(color: themeColor, shape: .circle),
           child: Center(
-            child: !isLocked
-                ? SvgPicture.asset(
-                    height: 12,
-                    AssetPaths.doneOutline,
-                    colorFilter: .mode(
-                      AppTheme.white.withValues(alpha: isActive ? 1 : 0),
-                      .srcIn,
-                    ),
-                  )
-                : SvgPicture.asset(
-                    height: 10,
-                    AssetPaths.lock,
-                    colorFilter: .mode(AppTheme.white, .srcIn),
-                  ),
+            child: SvgPicture.asset(
+              height: 12,
+              AssetPaths.doneOutline,
+              colorFilter: .mode(
+                AppTheme.white.withValues(alpha: isActive ? 1 : 0),
+                .srcIn,
+              ),
+            ),
           ),
         ),
       ),

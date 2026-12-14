@@ -7,38 +7,23 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:micro_tasker/core/app/app.dart';
 import 'package:micro_tasker/core/app/app_bloc_observer.dart';
 import 'package:micro_tasker/core/app/app_startup_tasks.dart';
-import 'package:micro_tasker/core/constants/secret_keys.dart';
 import 'package:micro_tasker/core/app/dependency_injection.dart';
-import 'package:micro_tasker/core/services/session_notification_service.dart';
-import 'package:micro_tasker/core/services/sync_service.dart';
-import 'package:micro_tasker/core/shared_files/cubits/premium_cubit.dart';
 import 'package:micro_tasker/core/shared_files/cubits/user_preferences_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SessionNotificationService.init();
   await dotenv.load();
-
-  await Supabase.initialize(
-    url: dotenv.get(SecretKeys.supabaseURL),
-    publishableKey: dotenv.get(SecretKeys.supabasePublishableKey),
-    authOptions: const FlutterAuthClientOptions(authFlowType: .pkce),
-  );
 
   await injectDependencies();
 
   if (kDebugMode) Bloc.observer = AppBlocObserver();
 
   if (Supabase.instance.client.auth.currentSession != null) {
-    await getIt<PremiumCubit>().load();
     await getIt<UserPreferencesCubit>().load();
   }
 
   await const AppStartupTasks().run();
-
-  // App start trigger. Runs in the background, it does not delay the first frame.
-  getIt<SyncService>().start();
 
   runApp(const App());
 }

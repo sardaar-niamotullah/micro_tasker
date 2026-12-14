@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:micro_tasker/core/database/local_database.dart';
 import 'package:micro_tasker/core/app/dependency_injection.dart';
-import 'package:micro_tasker/core/shared_files/cubits/premium_cubit.dart';
 import 'package:micro_tasker/core/shared_files/enums/user_preference_enums.dart';
 
 const _defaultPomodoroMinutes = 25;
@@ -71,7 +70,6 @@ class UserPreferencesCubit extends Cubit<UserPreferencesState> {
   new() : super(const UserPreferencesState());
 
   final _dao = getIt<LocalDatabase>().userPreferencesDao;
-  bool get _isPremiumUser => getIt<PremiumCubit>().isPremium;
 
   /// Loads the active account's settings: at startup, after sign-in and after
   /// an account switch. If it fails, the current values stay.
@@ -85,23 +83,8 @@ class UserPreferencesCubit extends Cubit<UserPreferencesState> {
           pomodoroMinutes: state.pomodoroMinutes,
         ),
       );
-      await resetPremiumSettings();
     } catch (e) {
       debugPrint('Could not load the saved settings: $e');
-    }
-  }
-
-  /// Puts premium-only settings back to the free defaults.
-  /// Does nothing while the user is premium.
-  Future<void> resetPremiumSettings() async {
-    if (_isPremiumUser) return;
-    const defaults = UserPreferencesState();
-    if (state.themeColor.isPremium) await setThemeColor(defaults.themeColor);
-    if (state.trackingMode.isPremium) {
-      await setTrackingMode(defaults.trackingMode);
-    }
-    if (state.reportPeriod.isPremium) {
-      await setReportPeriod(defaults.reportPeriod);
     }
   }
 

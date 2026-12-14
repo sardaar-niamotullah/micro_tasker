@@ -1,7 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:micro_tasker/core/constants/app_limits.dart';
-import 'package:micro_tasker/core/shared_files/cubits/premium_cubit.dart';
 import 'package:micro_tasker/core/utils/container_design_utils.dart';
 import 'package:micro_tasker/core/utils/text_utils.dart';
 import 'package:micro_tasker/features/projects/data/models/project_model.dart';
@@ -22,7 +19,6 @@ class ProjectsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final isPremium = context.select((PremiumCubit c) => c.isPremium);
 
     if (isInitialLoading) {
       return SliverToBoxAdapter(
@@ -72,9 +68,6 @@ class ProjectsList extends StatelessWidget {
         child: ProjectInfoTile(
           project: projects[i],
           tileColor: scheme.onSurface,
-          // Newest first. Past the limit, a free account cannot pick it for
-          // a session. Edit and delete stay available.
-          isLocked: !isPremium && i >= freeProjectLimit,
         ),
       ),
     );
