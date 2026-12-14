@@ -2,10 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:micro_tasker/core/database/local_database.dart';
 
 MigrationStrategy buildMigrationStrategy(LocalDatabase db) {
-  Future<void> createDerivedObjects() async {
-    await createRollupTriggers(db);
-    await createProjectRollupsEffectiveView(db);
-  }
+  Future<void> createDerivedObjects() async {}
 
   return MigrationStrategy(
     onCreate: (m) async {
