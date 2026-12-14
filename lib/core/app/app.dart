@@ -16,7 +16,7 @@ class App extends StatelessWidget {
             a.themeMode != b.themeMode || a.themeColor != b.themeColor,
         builder: (context, preferences) {
           return MaterialApp.router(
-            title: 'Tarkeez',
+            title: 'µTasker',
             routerConfig: router,
             themeMode: preferences.themeMode,
             debugShowCheckedModeBanner: false,
