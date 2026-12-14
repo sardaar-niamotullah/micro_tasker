@@ -1,0 +1,54 @@
+import 'dart:ui';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:micro_tasker/core/shared_files/widgets/section_overlay_lock_message_box.dart';
+import 'package:micro_tasker/core/utils/container_design_utils.dart';
+
+class SectionImageLockOverlay extends StatelessWidget {
+  const new({
+    super.key,
+    required this.imgLocation,
+    required this.height,
+    required this.lockedTopicName,
+  });
+
+  final double height;
+  final String imgLocation, lockedTopicName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: ContainerDesignUtils.allRadius,
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(
+              sigmaX: 5,
+              sigmaY: 5,
+              tileMode: .mirror,
+            ),
+            child: Container(
+              height: height,
+              width: .infinity,
+              decoration: BoxDecoration(
+                borderRadius: ContainerDesignUtils.allRadius,
+                image: DecorationImage(
+                  image: AssetImage(imgLocation),
+                  fit: .cover,
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 0,
+          bottom: 0,
+          right: 24,
+          child: Center(
+            child: SectionOverlayLockMessageBox(title: lockedTopicName),
+          ),
+        ),
+      ],
+    );
+  }
+}

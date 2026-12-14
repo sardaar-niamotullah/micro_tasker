@@ -1,0 +1,163 @@
+import 'dart:async';
+
+import 'package:get_it/get_it.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:micro_tasker/core/database/local_database.dart';
+import 'package:micro_tasker/core/services/auth_session_service.dart';
+import 'package:micro_tasker/core/services/connectivity_service.dart';
+import 'package:micro_tasker/core/services/review_service.dart';
+import 'package:micro_tasker/core/services/sound_service.dart';
+import 'package:micro_tasker/core/services/sync_service.dart';
+import 'package:micro_tasker/core/shared_files/cubits/app_update_cubit.dart';
+import 'package:micro_tasker/core/shared_files/cubits/premium_cubit.dart';
+import 'package:micro_tasker/core/shared_files/cubits/user_preferences_cubit.dart';
+import 'package:micro_tasker/core/sync/bloc/sync_bloc.dart';
+import 'package:micro_tasker/core/sync/sync_engine.dart';
+import 'package:micro_tasker/core/sync/sync_remote_source.dart';
+import 'package:micro_tasker/features/auth/bloc/auth_bloc.dart';
+import 'package:micro_tasker/features/auth/current_user.dart';
+import 'package:micro_tasker/features/auth/data/repositories/auth_repository.dart';
+import 'package:micro_tasker/features/daily_rollups/bloc/daily_rollup_bloc.dart';
+import 'package:micro_tasker/features/daily_rollups/data/repositories/daily_rollup_repository.dart';
+import 'package:micro_tasker/features/project_rollups/bloc/project_rollup_bloc.dart';
+import 'package:micro_tasker/features/project_rollups/data/repositories/project_rollup_repository.dart';
+import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
+import 'package:micro_tasker/features/projects/data/repositories/project_repository.dart';
+import 'package:micro_tasker/features/sessions/bloc/session_bloc.dart';
+import 'package:micro_tasker/features/sessions/data/repositories/session_repository.dart';
+import 'package:micro_tasker/features/subscription/cubit/subscription_cubit.dart';
+import 'package:micro_tasker/features/subscription/data/repositories/subscription_repository.dart';
+
+final getIt = GetIt.instance;
+
+Future<void> injectDependencies() async {
+  // ── Core ─────────────────────────────────────────────────────────────
+  getIt.registerLazySingleton<CurrentUser>(SupabaseCurrentUser.new);
+  getIt.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
+
+  final database = LocalDatabase(getIt<CurrentUser>());
+  await database.connect();
+  getIt.registerSingleton<LocalDatabase>(database);
+
+  // ── Services ─────────────────────────────────────────────────────────
+  final soundService = SoundService();
+  unawaited(soundService.init());
+  getIt.registerSingleton<SoundService>(soundService);
+
+  getIt.registerLazySingleton<ConnectivityService>(ConnectivityService.new);
+  getIt.registerLazySingleton<ReviewService>(ReviewService.new);
+
+  // ── Auth ─────────────────────────────────────────────────────────────
+  getIt.registerLazySingleton<AuthSessionService>(
+    () => AuthSessionService(getIt<SupabaseClient>()),
+  );
+
+  getIt.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(getIt<SupabaseClient>(), getIt<LocalDatabase>()),
+  );
+
+  getIt.registerLazySingleton<AuthBloc>(
+    () => AuthBloc(getIt<AuthRepository>()),
+  );
+
+  // ── Preferences ──────────────────────────────────────────────────────
+  getIt.registerLazySingleton<UserPreferencesCubit>(
+    () => UserPreferencesCubit(),
+  );
+
+  // ── Premium ──────────────────────────────────────────────────────────
+  getIt.registerLazySingleton<PremiumCubit>(
+    () => PremiumCubit(getIt<LocalDatabase>().usersDao),
+  );
+
+  // ── Sync ─────────────────────────────────────────────────────────────
+  getIt.registerLazySingleton<SyncRemoteSource>(
+    () => SyncRemoteSource(getIt<SupabaseClient>()),
+  );
+
+  getIt.registerLazySingleton<SyncEngine>(
+    () => SyncEngine(
+      getIt<LocalDatabase>(),
+      getIt<SyncRemoteSource>(),
+      getIt<CurrentUser>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<SyncService>(
+    () => SyncService(
+      getIt<SyncEngine>(),
+      getIt<ConnectivityService>(),
+      getIt<SupabaseClient>(),
+      getIt<LocalDatabase>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<SyncBloc>(() => SyncBloc(getIt<SyncService>()));
+
+  // ── App update ───────────────────────────────────────────────────────
+  getIt.registerSingleton<AppUpdateCubit>(
+    AppUpdateCubit(getIt<SyncRemoteSource>(), getIt<SyncService>()),
+  );
+
+  // ── Projects ─────────────────────────────────────────────────────────
+  getIt.registerLazySingleton<ProjectRepository>(
+    () => ProjectRepositoryImpl(getIt<LocalDatabase>()),
+  );
+
+  getIt.registerLazySingleton<ProjectBloc>(
+    () => ProjectBloc(
+      getIt<ProjectRepository>(),
+      getIt<SyncService>().projectsChanged,
+    ),
+  );
+
+  // ── Sessions ─────────────────────────────────────────────────────────
+  getIt.registerLazySingleton<SessionRepository>(
+    () => SessionRepositoryImpl(getIt<LocalDatabase>()),
+  );
+
+  getIt.registerLazySingleton<SessionBloc>(
+    () => SessionBloc(
+      getIt<SessionRepository>(),
+      getIt<SyncService>().sessionsChanged,
+    ),
+  );
+
+  // ── Daily rollups ────────────────────────────────────────────────────
+  getIt.registerLazySingleton<DailyRollupRepository>(
+    () => DailyRollupRepositoryImpl(getIt<LocalDatabase>()),
+  );
+
+  getIt.registerLazySingleton<DailyRollupBloc>(
+    () => DailyRollupBloc(
+      getIt<DailyRollupRepository>(),
+      getIt<SyncService>().sessionsChanged,
+    ),
+  );
+
+  // ── Project rollups ──────────────────────────────────────────────────
+  getIt.registerLazySingleton<ProjectRollupRepository>(
+    () => ProjectRollupRepositoryImpl(getIt<LocalDatabase>()),
+  );
+
+  getIt.registerLazySingleton<ProjectRollupBloc>(
+    () => ProjectRollupBloc(
+      getIt<ProjectRollupRepository>(),
+      getIt<SyncService>().sessionsChanged,
+    ),
+  );
+
+  // ── Subscription ─────────────────────────────────────────────────────
+  getIt.registerLazySingleton<SubscriptionRepository>(
+    () => SubscriptionRepository(
+      InAppPurchase.instance,
+      getIt<SupabaseClient>(),
+      getIt<LocalDatabase>().usersDao,
+    ),
+  );
+
+  getIt.registerLazySingleton<SubscriptionCubit>(
+    () => SubscriptionCubit(getIt<SubscriptionRepository>()),
+  );
+}

@@ -1,0 +1,97 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:micro_tasker/core/shared_files/snackbar/snack_bar_public_api.dart';
+import 'package:micro_tasker/core/shared_files/widgets/custom_app_bar.dart';
+import 'package:micro_tasker/core/shared_files/widgets/floating_action_button_wrapper.dart';
+import 'package:micro_tasker/core/shared_files/widgets/hero_image_background_layer.dart';
+import 'package:micro_tasker/core/utils/container_design_utils.dart';
+import 'package:micro_tasker/core/utils/sliver_scroll_max_width_box.dart';
+import 'package:micro_tasker/core/utils/text_utils.dart';
+import 'package:micro_tasker/core/constants/asset_paths.dart';
+import 'package:micro_tasker/core/shared_files/widgets/action_page_icon.dart';
+import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
+import 'package:micro_tasker/features/projects/data/models/project_model.dart';
+import 'package:micro_tasker/features/projects/presentation/sections/projects_list.dart';
+import 'package:micro_tasker/features/projects/presentation/sections/widgets/create_new_project_button.dart';
+import 'package:micro_tasker/features/projects/presentation/sections/widgets/project_page_info_tile.dart';
+
+class ProjectsTab extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return BlocConsumer<ProjectBloc, ProjectState>(
+      listener: (context, state) {
+        if (state is ProjectFailure) {
+          showErrorSnackBar(context, message: state.errorMessage);
+        }
+      },
+      builder: (context, state) {
+        final isInitialLoading = state is ProjectLoading && state.isInitialLoad;
+        final projects = switch (state) {
+          ProjectLoaded s => s.projects,
+          ProjectLoading s => s.projects ?? const [],
+          _ => const <ProjectModel>[],
+        };
+        return Stack(
+          children: [
+            const Positioned.fill(child: HeroImageBackgroundLayer()),
+            SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  CustomAppBar(
+                    title: 'Projects',
+                    isBackButtonEnabled: false,
+                    actions: [ActionPageIcon(iconPath: AssetPaths.projects)],
+                  ),
+                  Expanded(
+                    child: Container(
+                      clipBehavior: .hardEdge,
+                      padding: .symmetric(
+                        horizontal: ContainerDesignUtils.padding,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.surface,
+                        borderRadius: ContainerDesignUtils.topRadius,
+                      ),
+                      child: SliverScrollMaxWidthBox(
+                        slivers: [
+                          SliverList.list(
+                            children: [
+                              const SizedBox(height: 16),
+                              // const SimulationPart(),
+                              const ProjectPageInfoTile(),
+                              const SizedBox(height: 16),
+                              Text(
+                                'My projects',
+                                style: TextUtils.title2(context),
+                              ),
+                              const SizedBox(height: 10),
+                            ],
+                          ),
+                          ProjectsList(
+                            projects: projects,
+                            isInitialLoading: isInitialLoading,
+                            errorMessage: state is ProjectFailure
+                                ? state.errorMessage
+                                : null,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const FloatingActionButtonWrapper(
+              actionButton: CreateNewProjectButton(),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

@@ -1,0 +1,43 @@
+import 'package:micro_tasker/core/shared_files/bottom_sheet/bottom_sheet_wrapper.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:micro_tasker/core/utils/text_utils.dart';
+
+class PickDateBottomSheet extends StatelessWidget {
+  const new({super.key, required this.onDatePicked});
+  final ValueChanged<DateTime> onDatePicked;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return BottomSheetWrapper(
+      contents: [
+        SizedBox(
+          height: 180,
+          child: CupertinoTheme(
+            data: CupertinoThemeData(
+              textTheme: CupertinoTextThemeData(
+                dateTimePickerTextStyle: TextUtils.title1(context),
+              ),
+            ),
+            child: CupertinoDatePicker(
+              mode: .date,
+              onDateTimeChanged: (date) => onDatePicked(date),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        CupertinoButton(
+          child: Text(
+            'Done',
+            style: TextUtils.title2(context, color: scheme.primary),
+          ),
+          onPressed: () => context.pop(),
+        ),
+        const SizedBox(height: 32),
+      ],
+    );
+  }
+}

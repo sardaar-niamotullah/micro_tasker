@@ -1,0 +1,49 @@
+import 'package:micro_tasker/core/constants/app_limits.dart';
+import 'package:micro_tasker/core/utils/rollup_date_utils.dart';
+
+class StreakStats {
+  StreakStats._();
+
+  static bool _hasActivity(Map<String, int> rollups, String date) =>
+      (rollups[date] ?? 0) >= minStreakSeconds;
+
+  static int currentStreak(Map<String, int> rollups) {
+    final today = RollupDateUtils.todayLocal();
+    var cursor = _hasActivity(rollups, today)
+        ? today
+        : RollupDateUtils.shiftDate(today, -1);
+
+    var streak = 0;
+    while (_hasActivity(rollups, cursor)) {
+      streak++;
+      cursor = RollupDateUtils.shiftDate(cursor, -1);
+    }
+    return streak;
+  }
+
+  static int longestStreak(Map<String, int> rollups) {
+    final activeDates =
+        rollups.entries
+            .where((e) => e.value >= minStreakSeconds)
+            .map((e) => e.key)
+            .toList()
+          ..sort();
+
+    if (activeDates.isEmpty) return 0;
+
+    var longest = 0;
+    var current = 0;
+    String? previous;
+
+    for (final date in activeDates) {
+      if (previous != null && RollupDateUtils.shiftDate(previous, 1) == date) {
+        current++;
+      } else {
+        current = 1;
+      }
+      longest = current > longest ? current : longest;
+      previous = date;
+    }
+    return longest;
+  }
+}

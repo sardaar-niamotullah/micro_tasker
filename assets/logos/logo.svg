@@ -1,0 +1,53 @@
+<svg
+  fill="#000000"
+  viewBox="0 0 24 24"
+  width="1024"
+  height="1024"
+  id="tarkeez-logo"
+  data-name="Multi Color"
+  xmlns="http://www.w3.org/2000/svg"
+  class="icon multi-color"
+>
+  <!-- Transparent background (no rect) -->
+  <!-- <rect x="0" y="0" width="1024" height="1024" fill="#27D366"></rect> -->
+  <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+  <g
+    id="SVGRepo_tracerCarrier"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke="#27D366"
+    stroke-width="0.144"
+  ></g>
+  <g
+    id="SVGRepo_iconCarrier"
+    transform="translate(12,12) scale(0.8) translate(-12,-12)"
+  >
+    <title>micro tasker logo</title>
+
+    <!-- Circle -->
+    <path
+      id="secondary-fill"
+      d="M21.801 10A10 10 0 1 1 17 3.335"
+      style="
+        fill: none;
+        stroke: #27D366;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      "
+    ></path>
+
+    <!-- Checkmark -->
+    <path
+      id="primary-stroke"
+      d="m9 11 3 3L22 4"
+      style="
+        fill: none;
+        stroke: #27D366;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      "
+    ></path>
+  </g>
+</svg>

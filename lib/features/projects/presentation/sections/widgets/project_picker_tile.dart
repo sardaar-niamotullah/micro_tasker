@@ -1,0 +1,54 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:micro_tasker/core/constants/project_colors.dart';
+import 'package:micro_tasker/core/utils/text_utils.dart';
+import 'package:micro_tasker/features/projects/data/models/project_model.dart';
+
+class ProjectPickerTile extends StatelessWidget {
+  const new({super.key, required this.index, this.project});
+
+  final int index;
+  final ProjectModel? project;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final projectColors = ProjectColors.colors;
+
+    final resolvedColor = project != null
+        ? projectColors[project!.colorId]
+        : scheme.onTertiary;
+
+    return Row(
+      children: [
+        const SizedBox(width: 28),
+        CircleAvatar(
+          radius: 10,
+          backgroundColor: Colors.transparent,
+          child: Text('${index + 1}', style: TextUtils.paragraph(context)),
+        ),
+        Expanded(
+          child: Text(
+            project?.name ?? 'No project',
+            maxLines: 1,
+            overflow: .ellipsis,
+            textAlign: .center,
+            style: TextUtils.title2(context),
+          ),
+        ),
+        Container(
+          padding: .all(2),
+          decoration: BoxDecoration(
+            shape: .circle,
+            color: resolvedColor.withValues(alpha: .5),
+          ),
+          child: Container(
+            width: 20,
+            height: 20,
+            decoration: BoxDecoration(shape: .circle, color: resolvedColor),
+          ),
+        ),
+        const SizedBox(width: 28),
+      ],
+    );
+  }
+}

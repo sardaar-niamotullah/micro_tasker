@@ -1,0 +1,44 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:micro_tasker/core/constants/asset_paths.dart';
+import 'package:micro_tasker/core/shared_files/buttons/action_button.dart';
+import 'package:micro_tasker/core/shared_files/widgets/delete_dialog.dart';
+import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
+import 'package:micro_tasker/features/projects/data/models/project_model.dart';
+
+class ProjectDeleteButton extends StatelessWidget {
+  const new({super.key, required this.project});
+  final ProjectModel project;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ActionButton(
+      iconColor: scheme.error,
+      iconPath: AssetPaths.delete,
+      backgroundColor: scheme.error.withValues(alpha: .1),
+      onTap: () => showDialog(
+        context: context,
+        builder: (_) => BlocConsumer<ProjectBloc, ProjectState>(
+          listener: (context, state) {
+            if (state is ProjectLoaded || state is ProjectFailure) {
+              context.pop();
+            }
+          },
+          builder: (context, state) {
+            return DeleteDialog(
+              isLoading: state is ProjectLoading,
+              onDeleteTap: () => context.read<ProjectBloc>().add(
+                DeleteProjectsRequested(project),
+              ),
+              message:
+                  'Deleting this project will move all its tracked time to \'No project\'.\n\n'
+                  'This action cannot be undone.',
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
