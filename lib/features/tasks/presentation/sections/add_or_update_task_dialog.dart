@@ -42,7 +42,7 @@ class AddOrUpdateTaskDialog extends StatelessWidget {
         listener: (context, state) => context.pop(),
         child: DialogBoxWrapper(
           title: task == null ? 'Add task' : 'Update task',
-          iconPath: AssetPaths.penLine,
+          iconPath: AssetPaths.editPen,
           content: BlocBuilder<TaskFormCubit, TaskFormState>(
             builder: (context, formState) {
               final formCubit = context.read<TaskFormCubit>();
