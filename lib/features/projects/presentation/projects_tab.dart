@@ -59,19 +59,7 @@ class ProjectsTab extends StatelessWidget {
                       ),
                       child: SliverScrollMaxWidthBox(
                         slivers: [
-                          SliverList.list(
-                            children: [
-                              const SizedBox(height: 16),
-                              // const SimulationPart(),
-                              const ProjectPageInfoTile(),
-                              const SizedBox(height: 16),
-                              Text(
-                                'My projects',
-                                style: TextUtils.title2(context),
-                              ),
-                              const SizedBox(height: 10),
-                            ],
-                          ),
+                          SliverToBoxAdapter(child: const SizedBox(height: 16)),
                           ProjectsList(
                             projects: projects,
                             isInitialLoading: isInitialLoading,

@@ -1,20 +1,12 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:micro_tasker/core/shared_files/buttons/theme_switch_button.dart';
-import 'package:micro_tasker/core/shared_files/widgets/update_app_card.dart';
+import 'package:micro_tasker/core/theme/theme.dart';
 import 'package:micro_tasker/core/utils/container_design_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:micro_tasker/core/constants/asset_paths.dart';
-import 'package:micro_tasker/core/routes/route_names.dart';
 import 'package:micro_tasker/core/utils/text_utils.dart';
-import 'package:micro_tasker/features/auth/bloc/auth_bloc.dart';
 import 'package:micro_tasker/features/home/presentation/sections/widgets/app_drawer_item.dart';
-import 'package:micro_tasker/features/home/presentation/sections/widgets/social_links.dart';
-import 'package:micro_tasker/features/home/presentation/sections/widgets/version_and_terms_tile.dart';
-import 'package:micro_tasker/features/others/user_manual/presentation/user_manual_bottom_sheet.dart';
 import 'package:micro_tasker/features/settings/presentation/settings_bottom_sheet.dart';
-import 'package:micro_tasker/features/subscription/presentation/sections/subscription_card.dart';
 
 class AppDrawer extends StatelessWidget {
   const new({super.key});
@@ -51,13 +43,14 @@ class AppDrawer extends StatelessWidget {
                             child: SvgPicture.asset(
                               AssetPaths.logoOriginal,
                               height: 28,
+                              colorFilter: .mode(AppTheme.white, .srcIn),
                             ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Tarkeez',
+                        'µTasker',
                         style: TextUtils.title1(context, color: scheme.primary),
                       ),
                     ],
@@ -66,7 +59,7 @@ class AppDrawer extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 36),
-              const SubscriptionCard(),
+              // const SubscriptionCard(),
               const SizedBox(height: 64),
 
               // ──────────────────────────────────────────────
@@ -76,11 +69,11 @@ class AppDrawer extends StatelessWidget {
                 child: SingleChildScrollView(
                   child: Column(
                     children: [
-                      AppDrawerItem(
-                        title: 'Sessions',
-                        iconPath: AssetPaths.sessions,
-                        onTap: () => context.push(RouteNames.sessions),
-                      ),
+                      // AppDrawerItem(
+                      //   title: 'Sessions',
+                      //   iconPath: AssetPaths.sessions,
+                      //   onTap: () => context.push(RouteNames.sessions),
+                      // ),
                       AppDrawerItem(
                         title: 'Settings',
                         iconPath: AssetPaths.gear,
@@ -90,40 +83,40 @@ class AppDrawer extends StatelessWidget {
                               const SettingsBottomSheet(),
                         ),
                       ),
-                      AppDrawerItem(
-                        title: 'User manual',
-                        iconPath: AssetPaths.book,
-                        onTap: () => showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          builder: (BuildContext context) =>
-                              const UserManualBottomSheet(),
-                        ),
-                      ),
-                      AppDrawerItem(
-                        title: 'Error report',
-                        iconPath: AssetPaths.bugMagnifer,
-                        onTap: () => context.push(RouteNames.feedbackPage),
-                      ),
-                      AppDrawerItem(
-                        title: 'Make app',
-                        iconPath: AssetPaths.appStore,
-                        onTap: () => context.push(RouteNames.hireUsPage),
-                      ),
+                      // AppDrawerItem(
+                      //   title: 'User manual',
+                      //   iconPath: AssetPaths.book,
+                      //   onTap: () => showModalBottomSheet(
+                      //     context: context,
+                      //     isScrollControlled: true,
+                      //     builder: (BuildContext context) =>
+                      //         const UserManualBottomSheet(),
+                      //   ),
+                      // ),
+                      // AppDrawerItem(
+                      //   title: 'Error report',
+                      //   iconPath: AssetPaths.bugMagnifer,
+                      //   onTap: () => context.push(RouteNames.feedbackPage),
+                      // ),
+                      // AppDrawerItem(
+                      //   title: 'Make app',
+                      //   iconPath: AssetPaths.appStore,
+                      //   onTap: () => context.push(RouteNames.hireUsPage),
+                      // ),
                     ],
                   ),
                 ),
               ),
-              AppDrawerItem(
-                title: 'Log out',
-                iconPath: AssetPaths.logOut,
-                onTap: () => context.read<AuthBloc>().add(SignOutRequested()),
-              ),
-              const SizedBox(height: 16),
-              const SocialLinks(),
-              const UpdateAppCard(),
-              const SizedBox(height: 8),
-              const VersionAndTermsTile(),
+              // AppDrawerItem(
+              //   title: 'Log out',
+              //   iconPath: AssetPaths.logOut,
+              //   onTap: () => context.read<AuthBloc>().add(SignOutRequested()),
+              // ),
+              // const SizedBox(height: 16),
+              // const SocialLinks(),
+              // const UpdateAppCard(),
+              // const SizedBox(height: 8),
+              // const VersionAndTermsTile(),
             ],
           ),
         ),

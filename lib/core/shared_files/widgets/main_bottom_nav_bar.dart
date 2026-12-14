@@ -8,6 +8,7 @@ import 'package:micro_tasker/features/home/presentation/sections/widgets/bottom_
 
 class MainBottomNavBar extends StatelessWidget {
   const new({super.key, required this.onMenuTap, required this.isMenuOpen});
+
   final VoidCallback onMenuTap;
   final bool isMenuOpen;
 
@@ -64,41 +65,34 @@ class MainBottomNavBar extends StatelessWidget {
                 // ────────────────────────────────────────────────────────────
                 BottomNavigationBarItem(
                   icon: BottomNavBarIcon(
-                    iconPath: AssetPaths.home,
+                    iconPath: AssetPaths.keys,
                     isActive: currentIndex == 0,
                   ),
-                  label: 'Home',
+                  label: 'Tasks',
                 ),
                 // ────────────────────────────────────────────────────────────
                 // Reports tab
                 // ────────────────────────────────────────────────────────────
-                BottomNavigationBarItem(
-                  icon: BottomNavBarIcon(
-                    iconPath: AssetPaths.pieChart,
-                    isActive: currentIndex == 1,
-                  ),
-                  label: 'Reports',
-                ),
                 // ────────────────────────────────────────────────────────────
                 // Projects tab
                 // ────────────────────────────────────────────────────────────
                 BottomNavigationBarItem(
                   icon: BottomNavBarIcon(
                     iconPath: AssetPaths.projects,
-                    isActive: currentIndex == 2,
+                    isActive: currentIndex == 1,
                   ),
                   label: 'Projects',
                 ),
                 // ────────────────────────────────────────────────────────────
                 // Profile tab
                 // ────────────────────────────────────────────────────────────
-                BottomNavigationBarItem(
-                  icon: BottomNavBarIcon(
-                    iconPath: AssetPaths.user,
-                    isActive: currentIndex == 3,
-                  ),
-                  label: 'Profile',
-                ),
+                // BottomNavigationBarItem(
+                //   icon: BottomNavBarIcon(
+                //     iconPath: AssetPaths.user,
+                //     isActive: currentIndex == 3,
+                //   ),
+                //   label: 'Profile',
+                // ),
 
                 // ────────────────────────────────────────────────────────────
                 // Profile tab

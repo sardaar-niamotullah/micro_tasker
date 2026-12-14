@@ -45,7 +45,7 @@ class AssetPaths {
   /// SVGs
   //–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
   static const String logo = 'assets/logos/logo.svg';
-  static const String logoOriginal = 'assets/logos/logo_original.svg';
+  static const String logoOriginal = 'assets/logos/logo.svg';
 
   static const String add = 'assets/svgs/add.svg';
   static const String academicCap = 'assets/svgs/academic_cap.svg';
@@ -108,6 +108,7 @@ class AssetPaths {
   static const String instagram = 'assets/svgs/instagram.svg';
   static const String info = 'assets/svgs/info.svg';
   static const String key = 'assets/svgs/key.svg';
+  static const String keys = 'assets/svgs/keys.svg';
   static const String laptop = 'assets/svgs/laptop.svg';
   static const String linkedin = 'assets/svgs/linkedin.svg';
   static const String letter = 'assets/svgs/letter.svg';

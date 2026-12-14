@@ -8,10 +8,8 @@ import 'package:micro_tasker/core/shared_files/widgets/main_bottom_nav_bar.dart'
 import 'package:micro_tasker/core/shared_files/widgets/main_navigation_rail.dart';
 import 'package:micro_tasker/features/home/presentation/home_tab.dart';
 import 'package:micro_tasker/features/home/presentation/sections/app_drawer.dart';
-import 'package:micro_tasker/features/profile/presentation/profile_tab.dart';
 import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
 import 'package:micro_tasker/features/projects/presentation/projects_tab.dart';
-import 'package:micro_tasker/features/report/presentation/report_tab.dart';
 import 'package:micro_tasker/features/sessions/bloc/session_bloc.dart';
 
 class MainScaffold extends StatefulWidget {
@@ -32,12 +30,7 @@ class _MainScaffoldState extends State<MainScaffold> {
   @override
   void initState() {
     super.initState();
-    _tabs = [
-      HomeTab(onMenuTap: _openDrawer),
-      ReportTab(),
-      ProjectsTab(),
-      ProfileTab(),
-    ];
+    _tabs = [HomeTab(onMenuTap: _openDrawer), ProjectsTab()];
   }
 
   @override

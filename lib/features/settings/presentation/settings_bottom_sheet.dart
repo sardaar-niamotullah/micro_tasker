@@ -3,7 +3,6 @@ import 'package:micro_tasker/core/constants/asset_paths.dart';
 import 'package:micro_tasker/core/shared_files/bottom_sheet/bottom_sheet_title_tile.dart';
 import 'package:micro_tasker/core/shared_files/bottom_sheet/bottom_sheet_wrapper.dart';
 import 'package:micro_tasker/core/shared_files/buttons/theme_switch_button.dart';
-import 'package:micro_tasker/core/shared_files/buttons/tracking_mode_switch_button.dart';
 import 'package:micro_tasker/features/settings/presentation/widgets/settings_bottom_sheet_option_tile.dart';
 import 'package:micro_tasker/features/settings/presentation/widgets/theme_color_switch_buttons_tile.dart';
 
@@ -23,11 +22,6 @@ class SettingsBottomSheet extends StatelessWidget {
         SettingsBottomSheetOptionTile(
           title: 'Theme color',
           action: ThemeColorSwitchButtonsTile(),
-        ),
-        SettingsBottomSheetOptionTile(
-          title: 'Tracking mode',
-          action: TrackingModeSwitchButton(),
-          isLastTile: true,
         ),
       ],
     );

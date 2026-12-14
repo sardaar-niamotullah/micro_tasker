@@ -18,7 +18,7 @@ class LogoWidget extends StatelessWidget {
           right: 0,
           bottom: -36,
           child: Text(
-            'Tarkeez',
+            'µTasker',
             style: TextUtils.title1(
               context,
               color: AppTheme.white,
