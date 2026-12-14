@@ -6,14 +6,12 @@ import 'package:micro_tasker/core/shared_files/widgets/floating_action_button_wr
 import 'package:micro_tasker/core/shared_files/widgets/hero_image_background_layer.dart';
 import 'package:micro_tasker/core/utils/container_design_utils.dart';
 import 'package:micro_tasker/core/utils/sliver_scroll_max_width_box.dart';
-import 'package:micro_tasker/core/utils/text_utils.dart';
 import 'package:micro_tasker/core/constants/asset_paths.dart';
 import 'package:micro_tasker/core/shared_files/widgets/action_page_icon.dart';
 import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
 import 'package:micro_tasker/features/projects/data/models/project_model.dart';
 import 'package:micro_tasker/features/projects/presentation/sections/projects_list.dart';
 import 'package:micro_tasker/features/projects/presentation/sections/widgets/create_new_project_button.dart';
-import 'package:micro_tasker/features/projects/presentation/sections/widgets/project_page_info_tile.dart';
 
 class ProjectsTab extends StatelessWidget {
   const new({super.key});

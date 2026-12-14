@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:micro_tasker/features/home/presentation/tasks_tab.dart';
 import 'package:tailwind_breakpoints/tailwind_breakpoints.dart';
 import 'package:micro_tasker/core/constants/app_limits.dart';
 import 'package:micro_tasker/core/shared_files/cubits/navigation_cubit.dart';
@@ -30,7 +31,7 @@ class _MainScaffoldState extends State<MainScaffold> {
   @override
   void initState() {
     super.initState();
-    _tabs = [HomeTab(onMenuTap: _openDrawer), ProjectsTab()];
+    _tabs = [TasksTab(onMenuTap: _openDrawer), ProjectsTab()];
   }
 
   @override
