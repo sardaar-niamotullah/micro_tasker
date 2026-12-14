@@ -7,11 +7,15 @@ import 'package:micro_tasker/core/shared_files/buttons/cancel_button.dart';
 import 'package:micro_tasker/core/shared_files/buttons/primary_button.dart';
 import 'package:micro_tasker/core/shared_files/widgets/common_text_input.dart';
 import 'package:micro_tasker/core/shared_files/widgets/dialog_box_wrapper.dart';
+import 'package:micro_tasker/core/utils/container_design_utils.dart';
 import 'package:micro_tasker/core/utils/text_utils.dart';
 import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
+import 'package:micro_tasker/features/projects/data/models/project_model.dart';
 import 'package:micro_tasker/features/tasks/bloc/task_bloc.dart';
 import 'package:micro_tasker/features/tasks/cubit/task_form_cubit.dart';
 import 'package:micro_tasker/features/tasks/data/models/task_model.dart';
+import 'package:micro_tasker/features/tasks/presentation/sections/pick_deadline_bottom_sheet.dart';
+import 'package:micro_tasker/features/tasks/presentation/sections/pick_project_bottom_sheet.dart';
 
 class AddOrUpdateTaskDialog extends StatelessWidget {
   const new({super.key, this.task});
@@ -21,7 +25,6 @@ class AddOrUpdateTaskDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final projects = context.read<ProjectBloc>().projects;
-    final colors = ProjectColors.colors;
 
     return BlocProvider(
       create: (_) {
@@ -43,8 +46,16 @@ class AddOrUpdateTaskDialog extends StatelessWidget {
           content: BlocBuilder<TaskFormCubit, TaskFormState>(
             builder: (context, formState) {
               final formCubit = context.read<TaskFormCubit>();
+              final scheme = Theme.of(context).colorScheme;
               final l10n = MaterialLocalizations.of(context);
-              final deadline = formState.deadline!;
+              final deadline = formState.deadline;
+              final project = projects
+                  .where((p) => p.id == formState.selectedProjectId)
+                  .firstOrNull;
+              final tileShape = RoundedRectangleBorder(
+                borderRadius: ContainerDesignUtils.allRadius,
+              );
+
               return Column(
                 crossAxisAlignment: .start,
                 children: [
@@ -60,85 +71,67 @@ class AddOrUpdateTaskDialog extends StatelessWidget {
                     errorText: formState.nameError,
                   ),
                   const SizedBox(height: 16),
-                  DropdownMenu<String>(
-                    expandedInsets: EdgeInsets.zero,
-                    label: const Text('Project'),
-                    hintText: projects.isEmpty ? 'Add a project first' : null,
-                    initialSelection: formState.selectedProjectId,
-                    onSelected: (id) {
-                      if (id != null) formCubit.selectProject(id);
-                    },
-                    dropdownMenuEntries: [
-                      for (final p in projects)
-                        DropdownMenuEntry(
-                          value: p.id,
-                          label: p.name,
-                          leadingIcon: Container(
-                            width: 14,
-                            height: 14,
+                  Text('Project', style: TextUtils.title3(context)),
+                  const SizedBox(height: 12),
+                  ListTile(
+                    tileColor: scheme.onSurface,
+                    shape: tileShape,
+                    leading: project == null
+                        ? null
+                        : Container(
+                            width: 20,
+                            height: 20,
                             decoration: BoxDecoration(
                               shape: .circle,
-                              color: colors[p.colorId],
+                              color: ProjectColors.colors[project.colorId],
                             ),
                           ),
-                        ),
-                    ],
+                    title: Text(
+                      project?.name ?? 'Add a project first',
+                      style: TextUtils.paragraphBold(context),
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                    ),
+                    onTap: projects.isEmpty
+                        ? null
+                        : () async {
+                            final picked =
+                                await showModalBottomSheet<ProjectModel>(
+                                  context: context,
+                                  builder: (_) => PickProjectBottomSheet(
+                                    projects: projects,
+                                    selectedProjectId: project?.id,
+                                  ),
+                                );
+                            if (picked != null) {
+                              formCubit.selectProject(picked.id);
+                            }
+                          },
                   ),
                   const SizedBox(height: 16),
                   Text('Deadline', style: TextUtils.title3(context)),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () async {
-                            final picked = await showDatePicker(
-                              context: context,
-                              initialDate: deadline,
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime(2100),
-                            );
-                            if (picked == null) return;
-                            formCubit.selectDeadline(
-                              DateTime(
-                                picked.year,
-                                picked.month,
-                                picked.day,
-                                deadline.hour,
-                                deadline.minute,
-                              ),
-                            );
-                          },
-                          child: Text(l10n.formatMediumDate(deadline)),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () async {
-                            final picked = await showTimePicker(
-                              context: context,
-                              initialTime: TimeOfDay.fromDateTime(deadline),
-                            );
-                            if (picked == null) return;
-                            formCubit.selectDeadline(
-                              DateTime(
-                                deadline.year,
-                                deadline.month,
-                                deadline.day,
-                                picked.hour,
-                                picked.minute,
-                              ),
-                            );
-                          },
-                          child: Text(
-                            l10n.formatTimeOfDay(
-                              TimeOfDay.fromDateTime(deadline),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  ListTile(
+                    tileColor: scheme.onSurface,
+                    shape: tileShape,
+                    title: Text(
+                      deadline == null
+                          ? 'No deadline'
+                          : '${l10n.formatMediumDate(deadline)}, '
+                                '${l10n.formatTimeOfDay(TimeOfDay.fromDateTime(deadline))}',
+                      style: TextUtils.paragraphBold(context),
+                    ),
+                    onTap: () async {
+                      final result =
+                          await showModalBottomSheet<DeadlineSelectionResult>(
+                            context: context,
+                            builder: (_) =>
+                                PickDeadlineBottomSheet(deadline: deadline),
+                          );
+                      if (result != null) {
+                        formCubit.selectDeadline(result.deadline);
+                      }
+                    },
                   ),
                   const SizedBox(height: 24),
                   BlocSelector<TaskBloc, TaskState, bool>(

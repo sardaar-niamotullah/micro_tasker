@@ -12,7 +12,7 @@ import 'package:micro_tasker/features/tasks/presentation/sections/add_or_update_
 import 'package:micro_tasker/features/tasks/presentation/sections/widgets/task_delete_button.dart';
 
 class TaskInfoTile extends StatelessWidget {
-  const TaskInfoTile({
+  const new({
     super.key,
     required this.task,
     required this.tileColor,
@@ -31,18 +31,15 @@ class TaskInfoTile extends StatelessWidget {
     final projectColor = project != null
         ? ProjectColors.colors[project!.colorId]
         : scheme.onTertiary;
-
     final deadline = task.deadline;
-
     final isOverdue =
         !task.isCompleted &&
         deadline != null &&
         deadline.isBefore(DateTime.now());
-
-    final deadlineText = deadline != null
-        ? '${l10n.formatMediumDate(deadline)}, '
-              '${l10n.formatTimeOfDay(TimeOfDay.fromDateTime(deadline))}'
-        : 'No deadline';
+    final deadlineText = deadline == null
+        ? null
+        : '${l10n.formatMediumDate(deadline)}, '
+              '${l10n.formatTimeOfDay(TimeOfDay.fromDateTime(deadline))}';
 
     return Container(
       padding: .symmetric(
@@ -80,7 +77,7 @@ class TaskInfoTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${project?.name ?? ''} · $deadlineText',
+                  [project?.name, deadlineText].whereType<String>().join(' · '),
                   style: TextUtils.paragraph(
                     context,
                     color: isOverdue

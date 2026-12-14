@@ -2,13 +2,13 @@ import 'package:equatable/equatable.dart';
 import 'package:micro_tasker/core/database/local_database.dart';
 
 class TaskModel extends Equatable {
-  const TaskModel({
+  const new({
     required this.id,
     required this.name,
     required this.createdAt,
-    required this.deadline,
     required this.projectId,
     this.completedAt,
+    this.deadline,
   });
 
   final String id;
@@ -30,22 +30,20 @@ class TaskModel extends Equatable {
     projectId,
   ];
 
-  static const _unset = Object();
-
+  /// Only the fields the edit form changes. Completion is toggled separately.
+  /// [deadline] is a function so that it can be set back to null:
+  /// `copyWith(deadline: () => null)`.
   TaskModel copyWith({
     String? name,
-    DateTime? deadline,
-    Object? deadlineOverride = _unset,
     String? projectId,
+    DateTime? Function()? deadline,
   }) {
     return TaskModel(
       id: id,
       name: name ?? this.name,
       createdAt: createdAt,
       completedAt: completedAt,
-      deadline: identical(deadlineOverride, _unset)
-          ? deadline ?? this.deadline
-          : deadlineOverride as DateTime?,
+      deadline: deadline != null ? deadline() : this.deadline,
       projectId: projectId ?? this.projectId,
     );
   }

@@ -9,20 +9,16 @@ abstract interface class TaskRepository {
     required String name,
     DateTime? deadline,
   });
-
   Future<Result<List<TaskModel>>> fetchTasks();
-
   Future<Result<TaskModel>> updateTask(TaskModel task);
 
   /// Completes an open task, or reopens a completed one.
   Future<Result<void>> toggleTask(TaskModel task);
-
   Future<Result<void>> deleteTask(TaskModel task);
 }
 
 class TaskRepositoryImpl implements TaskRepository {
-  const TaskRepositoryImpl(this._localDatabase);
-
+  const new(this._localDatabase);
   final LocalDatabase _localDatabase;
 
   @override
@@ -37,7 +33,6 @@ class TaskRepositoryImpl implements TaskRepository {
         name: name,
         deadline: deadline,
       );
-
       return TaskModel.fromLocal(row);
     });
   }
@@ -59,11 +54,9 @@ class TaskRepositoryImpl implements TaskRepository {
         name: task.name,
         deadline: task.deadline,
       );
-
       if (!success) {
         throw StateError('Failed to update task');
       }
-
       return task;
     });
   }
@@ -75,7 +68,6 @@ class TaskRepositoryImpl implements TaskRepository {
         task.id,
         !task.isCompleted,
       );
-
       if (!success) {
         throw StateError('Failed to update task');
       }

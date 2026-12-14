@@ -1,7 +1,7 @@
 part of 'task_form_cubit.dart';
 
 class TaskFormState extends Equatable {
-  const TaskFormState({
+  const new({
     this.savedTask,
     this.selectedProjectId,
     this.deadline,
@@ -30,12 +30,10 @@ class TaskFormState extends Equatable {
     hasChanges,
   ];
 
-  static const _unset = Object();
-
   TaskFormState copyWith({
     TaskModel? savedTask,
     String? selectedProjectId,
-    Object? deadline = _unset,
+    DateTime? Function()? deadline,
     String? Function()? nameError,
     Set<String>? touched,
     bool? canSubmit,
@@ -44,9 +42,7 @@ class TaskFormState extends Equatable {
     return TaskFormState(
       savedTask: savedTask ?? this.savedTask,
       selectedProjectId: selectedProjectId ?? this.selectedProjectId,
-      deadline: identical(deadline, _unset)
-          ? this.deadline
-          : deadline as DateTime?,
+      deadline: deadline != null ? deadline() : this.deadline,
       nameError: nameError != null ? nameError() : this.nameError,
       touched: touched ?? this.touched,
       canSubmit: canSubmit ?? this.canSubmit,

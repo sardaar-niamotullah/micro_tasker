@@ -8,10 +8,9 @@ import 'package:micro_tasker/features/tasks/data/models/task_model.dart';
 part 'task_form_state.dart';
 
 class TaskFormCubit extends Cubit<TaskFormState> {
-  TaskFormCubit() : super(const TaskFormState()) {
+  new() : super(const TaskFormState()) {
     nameController.addListener(() => _onChanged('name'));
   }
-
   final nameController = TextEditingController();
 
   @override
@@ -27,39 +26,26 @@ class TaskFormCubit extends Cubit<TaskFormState> {
   // ─────────────────────────────────────────────────────────
   // Project and deadline selection
   // ─────────────────────────────────────────────────────────
-
   void selectProject(String projectId) =>
       emit(_validateFormState(state.copyWith(selectedProjectId: projectId)));
 
+  /// A null [deadline] removes the deadline.
   void selectDeadline(DateTime? deadline) =>
-      emit(_validateFormState(state.copyWith(deadline: deadline)));
+      emit(_validateFormState(state.copyWith(deadline: () => deadline)));
 
-  /// Call once when opening the dialog for a brand-new task.
-  /// The project is preselected and deadline defaults to one hour from now.
-  void initializeNewTask(String? projectId) {
-    final t = DateTime.now().add(const Duration(hours: 1));
-
-    emit(
-      _validateFormState(
-        TaskFormState(
-          selectedProjectId: projectId,
-          deadline: DateTime(t.year, t.month, t.day, t.hour),
-        ),
-      ),
-    );
-  }
+  /// Call once when opening the dialog for a brand-new task, so a project
+  /// is preselected before the user touches anything. The deadline starts empty.
+  void initializeNewTask(String? projectId) =>
+      emit(_validateFormState(TaskFormState(selectedProjectId: projectId)));
 
   // ─────────────────────────────────────────────────────────
   // Submit
   // ─────────────────────────────────────────────────────────
-
   bool submitTaskForm(BuildContext context) {
     final validated = _validateFormState(
       state.copyWith(touched: const {'name'}),
     );
-
     emit(validated);
-
     if (!validated.canSubmit) return false;
 
     final name = nameController.text.trim();
@@ -82,22 +68,19 @@ class TaskFormCubit extends Cubit<TaskFormState> {
           savedTask.copyWith(
             name: name,
             projectId: projectId,
-            deadlineOverride: deadline,
+            deadline: () => deadline,
           ),
         ),
       );
     }
-
     return true;
   }
 
   // ─────────────────────────────────────────────────────────
   // Populate form from an existing task
   // ─────────────────────────────────────────────────────────
-
   void populate(TaskModel task) {
     nameController.text = task.name;
-
     emit(
       _validateFormState(
         TaskFormState(
@@ -112,7 +95,6 @@ class TaskFormCubit extends Cubit<TaskFormState> {
   // ─────────────────────────────────────────────────────────
   // Validation
   // ─────────────────────────────────────────────────────────
-
   TaskFormState _validateFormState(TaskFormState s) {
     final name = nameController.text.trim();
 
@@ -123,7 +105,6 @@ class TaskFormCubit extends Cubit<TaskFormState> {
     );
 
     final savedTask = next.savedTask;
-
     final hasChanges = savedTask == null
         ? name.isNotEmpty
         : name != savedTask.name ||

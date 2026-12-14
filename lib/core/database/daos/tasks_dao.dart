@@ -21,10 +21,12 @@ class TasksDao extends DatabaseAccessor<LocalDatabase> with _$TasksDaoMixin {
     ),
   );
 
-  // ── Read: open tasks first (earliest deadline first), completed last ─
+  // ── Read: open tasks first, earliest deadline first, no deadline after
+  // the dated ones, completed tasks last ───────────────────────────────
   Future<List<LocalTask>> getAllTasks() =>
       (select(tasks)..orderBy([
             (t) => OrderingTerm.asc(t.completedAt.isNotNull()),
+            (t) => OrderingTerm.asc(t.deadline.isNull()),
             (t) => OrderingTerm.asc(t.deadline),
           ]))
           .get();
@@ -34,7 +36,7 @@ class TasksDao extends DatabaseAccessor<LocalDatabase> with _$TasksDaoMixin {
     required String id,
     required String projectId,
     required String name,
-    DateTime? deadline,
+    required DateTime? deadline,
   }) async {
     final rows = await (update(tasks)..where((t) => t.id.equals(id))).write(
       TasksCompanion(
