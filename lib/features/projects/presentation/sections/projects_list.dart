@@ -50,7 +50,7 @@ class ProjectsList extends StatelessWidget {
         child: Padding(
           padding: const .only(top: 128),
           child: Text(
-            'You don\'t have any projects to show. Add project to see projects in here.',
+            'You don\'t have any projects to show,\nadd project to see projects in here.',
             style: TextUtils.paragraph(
               context,
               color: scheme.onTertiary.withValues(alpha: .7),

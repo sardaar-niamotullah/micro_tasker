@@ -53,7 +53,9 @@ class TasksList extends StatelessWidget {
         child: Padding(
           padding: const .only(top: 128),
           child: Text(
-            projects.isEmpty ? 'Create a project first, then add tasks to it.' : 'You don\'t have any tasks to show. Add task to see tasks in here.',
+            projects.isEmpty
+                ? 'Create a project first,\nthen add tasks to it.'
+                : 'You don\'t have any tasks to show,\nadd task to see tasks in here.',
             style: TextUtils.paragraph(
               context,
               color: scheme.onTertiary.withValues(alpha: .7),
