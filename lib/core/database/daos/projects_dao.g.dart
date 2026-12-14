@@ -4,7 +4,6 @@ part of 'projects_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$ProjectsDaoMixin on DatabaseAccessor<LocalDatabase> {
-  $UsersTable get users => attachedDatabase.users;
   $ProjectsTable get projects => attachedDatabase.projects;
   ProjectsDaoManager get managers => ProjectsDaoManager(this);
 }
@@ -12,8 +11,6 @@ mixin _$ProjectsDaoMixin on DatabaseAccessor<LocalDatabase> {
 class ProjectsDaoManager {
   final _$ProjectsDaoMixin _db;
   ProjectsDaoManager(this._db);
-  $$UsersTableTableManager get users =>
-      $$UsersTableTableManager(_db.attachedDatabase, _db.users);
   $$ProjectsTableTableManager get projects =>
       $$ProjectsTableTableManager(_db.attachedDatabase, _db.projects);
 }

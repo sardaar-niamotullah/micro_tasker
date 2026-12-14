@@ -24,6 +24,3 @@ final class DeleteProjectsRequested extends ProjectEvent {
 
   final ProjectModel project;
 }
-
-/// A pull or a history reset changed the local projects.
-final class ProjectsSynced extends ProjectEvent {}

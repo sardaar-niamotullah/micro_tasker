@@ -25,17 +25,11 @@ class ProjectRepositoryImpl implements ProjectRepository {
     required int colorId,
   }) async {
     return resultGuard(() async {
-      final id = await _localDatabase.projectsDao.insertProject(
+      final row = await _localDatabase.projectsDao.insertProject(
         name: name,
         colorId: colorId,
       );
-      if (id == null) return null;
-
-      final row = await _localDatabase.projectsDao.getProjectById(id);
-      if (row == null) {
-        throw StateError('Failed to load created project');
-      }
-      return ProjectModel.fromLocal(row);
+      return row == null ? null : ProjectModel.fromLocal(row);
     });
   }
 

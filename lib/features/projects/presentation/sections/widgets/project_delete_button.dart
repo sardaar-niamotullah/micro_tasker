@@ -33,7 +33,7 @@ class ProjectDeleteButton extends StatelessWidget {
                 DeleteProjectsRequested(project),
               ),
               message:
-                  'Deleting this project will move all its tracked time to \'No project\'.\n\n'
+                  'Deleting this project will also delete all its tasks.\n\n'
                   'This action cannot be undone.',
             );
           },

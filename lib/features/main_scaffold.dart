@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:micro_tasker/features/home/presentation/tasks_tab.dart';
+import 'package:micro_tasker/features/tasks/presentation/tasks_tab.dart';
 import 'package:tailwind_breakpoints/tailwind_breakpoints.dart';
 import 'package:micro_tasker/core/shared_files/cubits/navigation_cubit.dart';
 import 'package:micro_tasker/core/shared_files/widgets/main_bottom_nav_bar.dart';

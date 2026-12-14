@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc/bloc.dart';
 import 'package:micro_tasker/features/projects/data/models/project_model.dart';
 import 'package:micro_tasker/features/projects/data/repositories/project_repository.dart';
@@ -8,18 +6,21 @@ part 'project_event.dart';
 part 'project_state.dart';
 
 class ProjectBloc extends Bloc<ProjectEvent, ProjectState> {
-  new(this._repository, Stream<void> syncedProjects) : super(ProjectInitial()) {
+  new(this._repository) : super(ProjectInitial()) {
     on<CreateProjectsRequested>(_onCreateProjectsRequested);
     on<FetchProjectsRequested>(_onFetchProjectsRequested);
     on<UpdateProjectsRequested>(_onUpdateProjectsRequested);
     on<DeleteProjectsRequested>(_onDeleteProjectsRequested);
-    on<ProjectsSynced>(_onProjectsSynced);
-
-    _syncSub = syncedProjects.listen((_) => add(ProjectsSynced()));
   }
 
   final ProjectRepository _repository;
-  late final StreamSubscription<void> _syncSub;
+
+  /// The projects of the current state, empty until they are loaded.
+  List<ProjectModel> get projects => switch (state) {
+    ProjectLoaded s => s.projects,
+    ProjectLoading s => s.projects ?? const [],
+    _ => const <ProjectModel>[],
+  };
 
   // ── Private helpers ─────────────────────────────────────────────────────
 
@@ -104,23 +105,5 @@ class ProjectBloc extends Bloc<ProjectEvent, ProjectState> {
       onSuccess: (_) => _refreshProjects(emit, deleted: true),
       onFailure: (error) async => emit(ProjectFailure(error.message)),
     );
-  }
-
-  /// Silent refresh: no loading state, so lists and dialogs do not flicker.
-  Future<void> _onProjectsSynced(
-    ProjectsSynced event,
-    Emitter<ProjectState> emit,
-  ) async {
-    final result = await _repository.fetchProjects();
-    result.fold(
-      onSuccess: (projects) => emit(ProjectLoaded.plain(projects)),
-      onFailure: (_) {},
-    );
-  }
-
-  @override
-  Future<void> close() {
-    _syncSub.cancel();
-    return super.close();
   }
 }
