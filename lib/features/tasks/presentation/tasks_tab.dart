@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:micro_tasker/core/constants/asset_paths.dart';
 import 'package:micro_tasker/core/shared_files/snackbar/snack_bar_public_api.dart';
+import 'package:micro_tasker/core/shared_files/widgets/action_page_icon.dart';
+import 'package:micro_tasker/core/shared_files/widgets/custom_app_bar.dart';
 import 'package:micro_tasker/core/shared_files/widgets/floating_action_button_wrapper.dart';
 import 'package:micro_tasker/core/shared_files/widgets/hero_image_background_layer.dart';
 import 'package:micro_tasker/core/utils/container_design_utils.dart';
 import 'package:micro_tasker/core/utils/sliver_scroll_max_width_box.dart';
-import 'package:micro_tasker/features/home/presentation/sections/home_app_bar.dart';
 import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
 import 'package:micro_tasker/features/tasks/bloc/task_bloc.dart';
 import 'package:micro_tasker/features/tasks/data/models/task_model.dart';
@@ -43,7 +45,11 @@ class TasksTab extends StatelessWidget {
               bottom: false,
               child: Column(
                 children: [
-                  HomeAppBar(onAppMenuTap: onMenuTap),
+                  CustomAppBar(
+                    title: 'Tasks',
+                    isBackButtonEnabled: false,
+                    actions: [ActionPageIcon(iconPath: AssetPaths.keys)],
+                  ),
                   Expanded(
                     child: Container(
                       clipBehavior: .hardEdge,
