@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:micro_tasker/features/tasks/presentation/tasks_tab.dart';
-import 'package:tailwind_breakpoints/tailwind_breakpoints.dart';
 import 'package:micro_tasker/core/shared_files/cubits/navigation_cubit.dart';
 import 'package:micro_tasker/core/shared_files/widgets/main_bottom_nav_bar.dart';
-import 'package:micro_tasker/core/shared_files/widgets/main_navigation_rail.dart';
 import 'package:micro_tasker/features/home/presentation/sections/app_drawer.dart';
 import 'package:micro_tasker/features/projects/presentation/projects_tab.dart';
 
@@ -37,40 +35,26 @@ class _MainScaffoldState extends State<MainScaffold> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: scheme.onSurface,
-    
+
       // ────────────────────────────────────────────────────────────
       // App drawer
       // ────────────────────────────────────────────────────────────
       drawer: const AppDrawer(),
       endDrawer: const AppDrawer(),
       onEndDrawerChanged: (isOpen) => setState(() => _isDrawerOpen = isOpen),
-    
+
       // ────────────────────────────────────────────────────────────
       // Bottom nav bar (small screens only)
       // ────────────────────────────────────────────────────────────
-      bottomNavigationBar: context.md
-          ? null
-          : MainBottomNavBar(
-              onMenuTap: _openEndDrawer,
-              isMenuOpen: _isDrawerOpen,
-            ),
-    
+      bottomNavigationBar: MainBottomNavBar(
+        onMenuTap: _openEndDrawer,
+        isMenuOpen: _isDrawerOpen,
+      ),
+
       // ────────────────────────────────────────────────────────────
       // Body (rail on wide screens + tabs)
       // ────────────────────────────────────────────────────────────
-      body: Row(
-        children: [
-          if (context.md)
-            MainNavigationRail(
-              onMenuTap: _openEndDrawer,
-              isMenuOpen: _isDrawerOpen,
-              showMenu: true,
-            ),
-          Expanded(
-            child: IndexedStack(index: currentIndex, children: _tabs),
-          ),
-        ],
-      ),
+      body: IndexedStack(index: currentIndex, children: _tabs),
     );
   }
 }
