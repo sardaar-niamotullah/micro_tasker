@@ -1,4 +1,4 @@
-package dev.sardaar.micro_tasker
+package dev.sardaar.microtasker
 
 import io.flutter.embedding.android.FlutterActivity
 

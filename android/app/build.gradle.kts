@@ -16,7 +16,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.sardaar.micro_tasker"
+    namespace = "dev.sardaar.microtasker"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.sardaar.micro_tasker"
+        applicationId = "dev.sardaar.microtasker"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
