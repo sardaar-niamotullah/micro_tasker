@@ -58,7 +58,7 @@ class TasksList extends StatelessWidget {
           child: Text(
             projects.isEmpty
                 ? 'Create a project first,\nthen add tasks to it.'
-                : 'You don\'t have any tasks to show,\nadd task to see tasks in here.',
+                : 'You don\'t have any tasks to show for this project,\nadd task to see tasks in here.',
             style: TextUtils.paragraph(
               context,
               color: scheme.onTertiary.withValues(alpha: .7),
@@ -73,7 +73,7 @@ class TasksList extends StatelessWidget {
 
     return SliverReorderableList(
       itemCount: tasks.length,
-      onReorder: (oldIndex, newIndex) => context.read<TaskBloc>().add(
+      onReorderItem: (oldIndex, newIndex) => context.read<TaskBloc>().add(
         ReorderTasksRequested(
           projectId: tasks[oldIndex].projectId,
           oldIndex: oldIndex,
@@ -82,8 +82,8 @@ class TasksList extends StatelessWidget {
       ),
       itemBuilder: (context, i) => Container(
         key: ValueKey(tasks[i].id),
-        margin: .only(bottom: 8),
-        padding: const .only(left: 8, right: 16),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(left: 8, right: 16),
         child: TaskInfoTile(
           index: i,
           task: tasks[i],

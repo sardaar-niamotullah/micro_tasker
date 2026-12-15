@@ -65,12 +65,12 @@ class ProjectsList extends StatelessWidget {
 
     return SliverReorderableList(
       itemCount: projects.length,
-      onReorder: (oldIndex, newIndex) => context.read<ProjectBloc>().add(
+      onReorderItem: (oldIndex, newIndex) => context.read<ProjectBloc>().add(
         ReorderProjectsRequested(oldIndex, newIndex),
       ),
       itemBuilder: (context, i) => Container(
         key: ValueKey(projects[i].id),
-        margin: .only(bottom: 8),
+        margin: const EdgeInsets.only(bottom: 8),
         child: ProjectInfoTile(
           index: i,
           project: projects[i],

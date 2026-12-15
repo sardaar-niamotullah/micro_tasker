@@ -63,7 +63,6 @@ class ProjectsBar extends StatelessWidget {
                   itemBuilder: (context, i) {
                     final project = projects[i];
                     final isActive = project.id == activeProjectId;
-                    final color = ProjectColors.colors[project.colorId];
 
                     return SizedBox(
                       width: itemWidth,
@@ -74,39 +73,36 @@ class ProjectsBar extends StatelessWidget {
                               .read<ActiveProjectCubit>()
                               .select(project.id),
                           borderRadius: ContainerDesignUtils.allRadius,
-                          child: Ink(
+                          child: Padding(
                             padding: const .symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: isActive
-                                  ? color.withValues(alpha: .2)
-                                  : null,
-                              borderRadius: ContainerDesignUtils.allRadius,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: .center,
+                            child: Column(
+                              crossAxisAlignment: .stretch,
                               children: [
-                                Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: BoxDecoration(
-                                    shape: .circle,
-                                    color: color,
+                                Expanded(
+                                  child: Center(
+                                    child: Text(
+                                      project.name,
+                                      maxLines: 1,
+                                      overflow: .ellipsis,
+                                      style: isActive
+                                          ? TextUtils.paragraphBold(context)
+                                          : TextUtils.paragraphBold(
+                                              context,
+                                              color: scheme.onTertiary
+                                                  .withValues(alpha: .7),
+                                            ),
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    project.name,
-                                    maxLines: 1,
-                                    overflow: .ellipsis,
-                                    style: isActive
-                                        ? TextUtils.paragraphBold(context)
-                                        : TextUtils.paragraphBold(
-                                            context,
-                                            color: scheme.onTertiary.withValues(
-                                              alpha: .7,
-                                            ),
-                                          ),
+                                // The active project gets a line in its color
+                                // with round ends. Inactive ones keep the space.
+                                Container(
+                                  height: 3,
+                                  decoration: BoxDecoration(
+                                    color: isActive
+                                        ? ProjectColors.colors[project.colorId]
+                                        : null,
+                                    borderRadius: BorderRadius.circular(3),
                                   ),
                                 ),
                               ],
