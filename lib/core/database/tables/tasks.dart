@@ -11,6 +11,10 @@ class Tasks extends Table {
   DateTimeColumn get completedAt => dateTime().nullable()();
   DateTimeColumn get deadline => dateTime().nullable()();
 
+  /// Place in the list of its project, 0 is the top. New tasks go last,
+  /// dragging changes it.
+  IntColumn get position => integer()();
+
   /// Deleting the project deletes its tasks.
   TextColumn get projectId => text().references(
     Projects,

@@ -1,3 +1,4 @@
+// lib/features/projects/data/repositories/project_repository.dart
 import 'package:micro_tasker/core/database/local_database.dart';
 import 'package:micro_tasker/core/error/result.dart';
 import 'package:micro_tasker/core/error/result_guard.dart';
@@ -13,6 +14,9 @@ abstract interface class ProjectRepository {
   Future<Result<List<ProjectModel>>> fetchProjects();
   Future<Result<ProjectModel>> updateProject(ProjectModel project);
   Future<Result<void>> deleteProject(ProjectModel project);
+
+  /// Saves the list order given as project ids, top first.
+  Future<Result<void>> reorderProjects(List<String> orderedIds);
 }
 
 class ProjectRepositoryImpl implements ProjectRepository {
@@ -60,6 +64,13 @@ class ProjectRepositoryImpl implements ProjectRepository {
   Future<Result<void>> deleteProject(ProjectModel project) async {
     return resultGuard(() async {
       await _localDatabase.projectsDao.deleteProject(project.id);
+    });
+  }
+
+  @override
+  Future<Result<void>> reorderProjects(List<String> orderedIds) async {
+    return resultGuard(() async {
+      await _localDatabase.projectsDao.savePositions(orderedIds);
     });
   }
 }

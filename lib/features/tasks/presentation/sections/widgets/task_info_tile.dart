@@ -14,11 +14,14 @@ import 'package:micro_tasker/features/tasks/presentation/sections/widgets/custom
 class TaskInfoTile extends StatelessWidget {
   const new({
     super.key,
+    required this.index,
     required this.task,
     required this.tileColor,
     this.project,
   });
 
+  /// Position in the reorderable list, used by the drag handle.
+  final int index;
   final TaskModel task;
   final ProjectModel? project;
   final Color tileColor;
@@ -33,9 +36,12 @@ class TaskInfoTile extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(
-          Icons.drag_indicator_rounded,
-          color: scheme.onTertiary.withValues(alpha: .7),
+        ReorderableDragStartListener(
+          index: index,
+          child: Icon(
+            Icons.drag_indicator_rounded,
+            color: scheme.onTertiary.withValues(alpha: .7),
+          ),
         ),
         const SizedBox(width: 6),
         Expanded(

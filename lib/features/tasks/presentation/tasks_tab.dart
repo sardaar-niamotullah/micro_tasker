@@ -10,6 +10,7 @@ import 'package:micro_tasker/core/shared_files/widgets/hero_image_background_lay
 import 'package:micro_tasker/core/utils/container_design_utils.dart';
 import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
 import 'package:micro_tasker/features/tasks/bloc/task_bloc.dart';
+import 'package:micro_tasker/features/tasks/cubit/active_project_cubit.dart';
 import 'package:micro_tasker/features/tasks/data/models/task_model.dart';
 import 'package:micro_tasker/features/tasks/presentation/sections/add_or_update_task_dialog.dart';
 import 'package:micro_tasker/features/tasks/presentation/sections/tasks_list.dart';
@@ -22,6 +23,7 @@ class TasksTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final projects = context.select((ProjectBloc b) => b.projects);
+    final activeProject = context.watch<ActiveProjectCubit>().resolve(projects);
 
     return BlocConsumer<TaskBloc, TaskState>(
       listener: (context, state) {
@@ -36,6 +38,11 @@ class TasksTab extends StatelessWidget {
           TaskLoading s => s.tasks ?? const [],
           _ => const <TaskModel>[],
         };
+        // Only the tasks of the active project, in their saved order.
+        final activeTasks = [
+          for (final t in tasks)
+            if (t.projectId == activeProject?.id) t,
+        ];
         return Stack(
           children: [
             const Positioned.fill(child: HeroImageBackgroundLayer()),
@@ -57,10 +64,13 @@ class TasksTab extends StatelessWidget {
                       ),
                       child: CustomScrollView(
                         slivers: [
-                          const ProjectsBar(),
+                          ProjectsBar(
+                            projects: projects,
+                            activeProjectId: activeProject?.id,
+                          ),
                           SliverToBoxAdapter(child: const SizedBox(height: 16)),
                           TasksList(
-                            tasks: tasks,
+                            tasks: activeTasks,
                             projects: projects,
                             isInitialLoading: isInitialLoading,
                             errorMessage: state is TaskFailure

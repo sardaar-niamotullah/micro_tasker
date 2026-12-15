@@ -1,3 +1,4 @@
+// lib/core/database/daos/projects_dao.dart
 import 'package:drift/drift.dart';
 import 'package:micro_tasker/core/constants/app_limits.dart';
 import 'package:micro_tasker/core/database/local_database.dart';
@@ -13,7 +14,7 @@ class ProjectsDao extends DatabaseAccessor<LocalDatabase>
   // ── Create ───────────────────────────────────────────────────────────
 
   /// Returns null and saves nothing when today (UTC) already has
-  /// [maxProjectsPerDay] projects.
+  /// [maxProjectsPerDay] projects. A new project goes to the end of the list.
   Future<LocalProject?> insertProject({
     required String name,
     required int colorId,
@@ -22,10 +23,16 @@ class ProjectsDao extends DatabaseAccessor<LocalDatabase>
       final now = DateTime.now().toUtc();
       if (await _countOnUtcDay(now) >= maxProjectsPerDay) return null;
 
+      final highest = projects.position.max();
+      final last = await (selectOnly(
+        projects,
+      )..addColumns([highest])).map((row) => row.read(highest)).getSingle();
+
       return into(projects).insertReturning(
         ProjectsCompanion.insert(
           name: name,
           colorId: colorId,
+          position: (last ?? -1) + 1,
           createdAt: Value(now),
         ),
       );
@@ -49,11 +56,12 @@ class ProjectsDao extends DatabaseAccessor<LocalDatabase>
   }
 
   // ── Read ─────────────────────────────────────────────────────────────
-  Future<List<LocalProject>> getAllProjects() => (select(
-    projects,
-  )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).get();
+
+  Future<List<LocalProject>> getAllProjects() =>
+      (select(projects)..orderBy([(t) => OrderingTerm.asc(t.position)])).get();
 
   // ── Update ───────────────────────────────────────────────────────────
+
   Future<bool> updateProject({
     required String id,
     required String name,
@@ -65,7 +73,19 @@ class ProjectsDao extends DatabaseAccessor<LocalDatabase>
     return rows > 0;
   }
 
+  /// Saves the list order: the first id gets position 0, the next 1, and so on.
+  Future<void> savePositions(List<String> orderedIds) => batch((b) {
+    for (var i = 0; i < orderedIds.length; i++) {
+      b.update(
+        projects,
+        ProjectsCompanion(position: Value(i)),
+        where: (t) => t.id.equals(orderedIds[i]),
+      );
+    }
+  });
+
   // ── Delete (true delete, its tasks are deleted by the foreign key) ───
+
   Future<int> deleteProject(String id) =>
       (delete(projects)..where((t) => t.id.equals(id))).go();
 }

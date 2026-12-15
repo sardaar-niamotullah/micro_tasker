@@ -15,11 +15,15 @@ class ProjectInfoTile extends StatelessWidget {
     super.key,
     this.project,
     this.durationInSeconds,
+    this.index,
     required this.tileColor,
   });
 
   final ProjectModel? project;
   final int? durationInSeconds;
+
+  /// Position in a reorderable list. The drag handle shows only when it is set.
+  final int? index;
   final Color tileColor;
 
   @override
@@ -33,11 +37,16 @@ class ProjectInfoTile extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(
-          Icons.drag_indicator_rounded,
-          color: scheme.onTertiary.withValues(alpha: .7),
-        ),
-        const SizedBox(width: 6),
+        if (index != null) ...[
+          ReorderableDragStartListener(
+            index: index!,
+            child: Icon(
+              Icons.drag_indicator_rounded,
+              color: scheme.onTertiary.withValues(alpha: .7),
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
         Expanded(
           child: Container(
             padding: .symmetric(

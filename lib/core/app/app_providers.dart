@@ -5,6 +5,7 @@ import 'package:micro_tasker/core/shared_files/cubits/navigation_cubit.dart';
 import 'package:micro_tasker/core/shared_files/cubits/user_preferences_cubit.dart';
 import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
 import 'package:micro_tasker/features/tasks/bloc/task_bloc.dart';
+import 'package:micro_tasker/features/tasks/cubit/active_project_cubit.dart';
 
 class AppProviders extends StatelessWidget {
   const new({super.key, required this.child});
@@ -19,6 +20,7 @@ class AppProviders extends StatelessWidget {
         BlocProvider(create: (_) => getIt<UserPreferencesCubit>()),
         BlocProvider(create: (_) => getIt<ProjectBloc>()),
         BlocProvider(create: (_) => getIt<TaskBloc>()),
+        BlocProvider(create: (_) => ActiveProjectCubit()),
       ],
       // Deleting a project deletes its tasks in the database,
       // so the task list has to be reloaded.

@@ -12,6 +12,7 @@ import 'package:micro_tasker/core/utils/text_utils.dart';
 import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
 import 'package:micro_tasker/features/projects/data/models/project_model.dart';
 import 'package:micro_tasker/features/tasks/bloc/task_bloc.dart';
+import 'package:micro_tasker/features/tasks/cubit/active_project_cubit.dart';
 import 'package:micro_tasker/features/tasks/cubit/task_form_cubit.dart';
 import 'package:micro_tasker/features/tasks/data/models/task_model.dart';
 import 'package:micro_tasker/features/tasks/presentation/sections/pick_project_bottom_sheet.dart';
@@ -24,6 +25,8 @@ class AddOrUpdateTaskDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final projects = context.read<ProjectBloc>().projects;
+    // A new task starts in the project that is active in the projects bar.
+    final activeProject = context.read<ActiveProjectCubit>().resolve(projects);
 
     return BlocProvider(
       create: (_) {
@@ -31,7 +34,7 @@ class AddOrUpdateTaskDialog extends StatelessWidget {
         if (task != null) {
           cubit.populate(task!);
         } else {
-          cubit.initializeNewTask(projects.firstOrNull?.id);
+          cubit.initializeNewTask(activeProject?.id);
         }
         return cubit;
       },

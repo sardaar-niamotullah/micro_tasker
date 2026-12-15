@@ -33,5 +33,19 @@ final class DeleteTasksRequested extends TaskEvent {
   final TaskModel task;
 }
 
+/// Moves a task inside the list of its project. The indexes are positions in
+/// that project's list, as given by ReorderableList.onReorder.
+final class ReorderTasksRequested extends TaskEvent {
+  const new({
+    required this.projectId,
+    required this.oldIndex,
+    required this.newIndex,
+  });
+
+  final String projectId;
+  final int oldIndex;
+  final int newIndex;
+}
+
 /// Tasks changed outside the task screens (a project was deleted).
 final class TasksRefreshed extends TaskEvent {}

@@ -6,12 +6,13 @@ part 'task_event.dart';
 part 'task_state.dart';
 
 class TaskBloc extends Bloc<TaskEvent, TaskState> {
-  TaskBloc(this._repository) : super(TaskInitial()) {
+  new(this._repository) : super(TaskInitial()) {
     on<CreateTasksRequested>(_onCreateTasksRequested);
     on<FetchTasksRequested>(_onFetchTasksRequested);
     on<UpdateTasksRequested>(_onUpdateTasksRequested);
     on<ToggleTaskRequested>(_onToggleTaskRequested);
     on<DeleteTasksRequested>(_onDeleteTasksRequested);
+    on<ReorderTasksRequested>(_onReorderTasksRequested);
     on<TasksRefreshed>(_onTasksRefreshed);
   }
 
@@ -50,7 +51,6 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   /// Silent reload: no loading state, so the list does not flicker.
   Future<void> _reloadSilently(Emitter<TaskState> emit) async {
     final result = await _repository.fetchTasks();
-
     result.fold(
       onSuccess: (tasks) => emit(TaskLoaded.plain(tasks)),
       onFailure: (error) => emit(TaskFailure(error.message)),
@@ -58,6 +58,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   }
 
   // ── Event handlers ──────────────────────────────────────────────────────
+
   Future<void> _onCreateTasksRequested(
     CreateTasksRequested event,
     Emitter<TaskState> emit,
@@ -77,7 +78,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   Future<void> _onFetchTasksRequested(
     FetchTasksRequested event,
     Emitter<TaskState> emit,
-  ) async => _refreshTasks(emit, isInitialLoad: true);
+  ) async => await _refreshTasks(emit, isInitialLoad: true);
 
   Future<void> _onUpdateTasksRequested(
     UpdateTasksRequested event,
@@ -112,6 +113,41 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     await result.fold(
       onSuccess: (_) => _refreshTasks(emit, deleted: true),
       onFailure: (error) async => emit(TaskFailure(error.message)),
+    );
+  }
+
+  Future<void> _onReorderTasksRequested(
+    ReorderTasksRequested event,
+    Emitter<TaskState> emit,
+  ) async {
+    final current = state;
+    if (current is! TaskLoaded) return;
+
+    // Only this project's tasks move. The other projects' tasks keep their slots.
+    final inProject = [
+      for (final t in current.tasks)
+        if (t.projectId == event.projectId) t,
+    ];
+    final newIndex = event.newIndex > event.oldIndex
+        ? event.newIndex - 1
+        : event.newIndex;
+    inProject.insert(newIndex, inProject.removeAt(event.oldIndex));
+
+    // The list moves at once, saving happens afterwards.
+    var next = 0;
+    emit(
+      TaskLoaded.plain([
+        for (final t in current.tasks)
+          t.projectId == event.projectId ? inProject[next++] : t,
+      ]),
+    );
+
+    final result = await _repository.reorderTasks([
+      for (final t in inProject) t.id,
+    ]);
+    result.fold(
+      onSuccess: (_) {},
+      onFailure: (error) => emit(TaskFailure(error.message)),
     );
   }
 

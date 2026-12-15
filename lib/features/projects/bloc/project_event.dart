@@ -1,3 +1,4 @@
+// lib/features/projects/bloc/project_event.dart
 part of 'project_bloc.dart';
 
 sealed class ProjectEvent {
@@ -23,4 +24,12 @@ final class DeleteProjectsRequested extends ProjectEvent {
   const new(this.project);
 
   final ProjectModel project;
+}
+
+/// The indexes are as given by ReorderableList.onReorder.
+final class ReorderProjectsRequested extends ProjectEvent {
+  const new(this.oldIndex, this.newIndex);
+
+  final int oldIndex;
+  final int newIndex;
 }

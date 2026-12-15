@@ -13,28 +13,35 @@ class CustomCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => context.read<TaskBloc>().add(ToggleTaskRequested(task)),
-      borderRadius: BorderRadius.circular(50),
-      child: SizedBox(
-        width: 32,
-        height: 32,
-        child: Center(
-          child: task.isCompleted
-              ? SvgPicture.asset(
-                  AssetPaths.doneBold,
-                  width: 28,
-                  height: 28,
-                  colorFilter: ColorFilter.mode(projectColor, BlendMode.srcIn),
-                )
-              : Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    shape: .circle,
-                    border: .all(color: projectColor, width: 2),
+    // The tasks tab has no Material above the tiles, so the ink needs its own.
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => context.read<TaskBloc>().add(ToggleTaskRequested(task)),
+        customBorder: CircleBorder(),
+        child: SizedBox(
+          width: 28,
+          height: 28,
+          child: Center(
+            child: task.isCompleted
+                ? SvgPicture.asset(
+                    AssetPaths.doneBold,
+                    width: 28,
+                    height: 28,
+                    colorFilter: ColorFilter.mode(
+                      projectColor,
+                      BlendMode.srcIn,
+                    ),
+                  )
+                : Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      shape: .circle,
+                      border: .all(color: projectColor, width: 2),
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );

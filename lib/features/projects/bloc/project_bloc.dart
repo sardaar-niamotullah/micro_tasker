@@ -11,6 +11,7 @@ class ProjectBloc extends Bloc<ProjectEvent, ProjectState> {
     on<FetchProjectsRequested>(_onFetchProjectsRequested);
     on<UpdateProjectsRequested>(_onUpdateProjectsRequested);
     on<DeleteProjectsRequested>(_onDeleteProjectsRequested);
+    on<ReorderProjectsRequested>(_onReorderProjectsRequested);
   }
 
   final ProjectRepository _repository;
@@ -104,6 +105,30 @@ class ProjectBloc extends Bloc<ProjectEvent, ProjectState> {
     await deleteResult.fold(
       onSuccess: (_) => _refreshProjects(emit, deleted: true),
       onFailure: (error) async => emit(ProjectFailure(error.message)),
+    );
+  }
+
+  Future<void> _onReorderProjectsRequested(
+    ReorderProjectsRequested event,
+    Emitter<ProjectState> emit,
+  ) async {
+    final current = state;
+    if (current is! ProjectLoaded) return;
+
+    // The list moves at once, saving happens afterwards.
+    final reordered = [...current.projects];
+    final newIndex = event.newIndex > event.oldIndex
+        ? event.newIndex - 1
+        : event.newIndex;
+    reordered.insert(newIndex, reordered.removeAt(event.oldIndex));
+    emit(ProjectLoaded.plain(reordered));
+
+    final result = await _repository.reorderProjects([
+      for (final p in reordered) p.id,
+    ]);
+    result.fold(
+      onSuccess: (_) {},
+      onFailure: (error) => emit(ProjectFailure(error.message)),
     );
   }
 }

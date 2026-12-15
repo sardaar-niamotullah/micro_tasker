@@ -15,6 +15,9 @@ abstract interface class TaskRepository {
   /// Completes an open task, or reopens a completed one.
   Future<Result<void>> toggleTask(TaskModel task);
   Future<Result<void>> deleteTask(TaskModel task);
+
+  /// Saves the order of one project's tasks, given as task ids, top first.
+  Future<Result<void>> reorderTasks(List<String> orderedIds);
 }
 
 class TaskRepositoryImpl implements TaskRepository {
@@ -78,6 +81,13 @@ class TaskRepositoryImpl implements TaskRepository {
   Future<Result<void>> deleteTask(TaskModel task) async {
     return resultGuard(() async {
       await _localDatabase.tasksDao.deleteTask(task.id);
+    });
+  }
+
+  @override
+  Future<Result<void>> reorderTasks(List<String> orderedIds) async {
+    return resultGuard(() async {
+      await _localDatabase.tasksDao.savePositions(orderedIds);
     });
   }
 }

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:micro_tasker/core/utils/container_design_utils.dart';
 import 'package:micro_tasker/core/utils/text_utils.dart';
 import 'package:micro_tasker/features/projects/data/models/project_model.dart';
+import 'package:micro_tasker/features/tasks/bloc/task_bloc.dart';
 import 'package:micro_tasker/features/tasks/data/models/task_model.dart';
 import 'package:micro_tasker/features/tasks/presentation/sections/widgets/task_info_tile.dart';
 
@@ -14,6 +16,7 @@ class TasksList extends StatelessWidget {
     this.errorMessage,
   });
 
+  /// The tasks of one project, in their saved order.
   final List<TaskModel> tasks;
   final List<ProjectModel> projects;
   final bool isInitialLoading;
@@ -68,12 +71,21 @@ class TasksList extends StatelessWidget {
 
     final projectsById = {for (final p in projects) p.id: p};
 
-    return SliverList.builder(
+    return SliverReorderableList(
       itemCount: tasks.length,
+      onReorder: (oldIndex, newIndex) => context.read<TaskBloc>().add(
+        ReorderTasksRequested(
+          projectId: tasks[oldIndex].projectId,
+          oldIndex: oldIndex,
+          newIndex: newIndex,
+        ),
+      ),
       itemBuilder: (context, i) => Container(
+        key: ValueKey(tasks[i].id),
         margin: .only(bottom: 8),
         padding: const .only(left: 8, right: 16),
         child: TaskInfoTile(
+          index: i,
           task: tasks[i],
           project: projectsById[tasks[i].projectId],
           tileColor: scheme.onSurface,

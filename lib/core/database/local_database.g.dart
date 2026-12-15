@@ -43,6 +43,17 @@ class $ProjectsTable extends Projects
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -56,7 +67,13 @@ class $ProjectsTable extends Projects
     clientDefault: () => DateTime.now().toUtc(),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, colorId, createdAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    colorId,
+    position,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -88,6 +105,14 @@ class $ProjectsTable extends Projects
     } else if (isInserting) {
       context.missing(_colorIdMeta);
     }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -115,6 +140,10 @@ class $ProjectsTable extends Projects
         DriftSqlType.int,
         data['${effectivePrefix}color_id'],
       )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -132,11 +161,15 @@ class LocalProject extends DataClass implements Insertable<LocalProject> {
   final String id;
   final String name;
   final int colorId;
+
+  /// Place in the list, 0 is the top. New projects go last, dragging changes it.
+  final int position;
   final DateTime createdAt;
   const LocalProject({
     required this.id,
     required this.name,
     required this.colorId,
+    required this.position,
     required this.createdAt,
   });
   @override
@@ -145,6 +178,7 @@ class LocalProject extends DataClass implements Insertable<LocalProject> {
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['color_id'] = Variable<int>(colorId);
+    map['position'] = Variable<int>(position);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -154,6 +188,7 @@ class LocalProject extends DataClass implements Insertable<LocalProject> {
       id: Value(id),
       name: Value(name),
       colorId: Value(colorId),
+      position: Value(position),
       createdAt: Value(createdAt),
     );
   }
@@ -167,6 +202,7 @@ class LocalProject extends DataClass implements Insertable<LocalProject> {
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       colorId: serializer.fromJson<int>(json['colorId']),
+      position: serializer.fromJson<int>(json['position']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -177,6 +213,7 @@ class LocalProject extends DataClass implements Insertable<LocalProject> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'colorId': serializer.toJson<int>(colorId),
+      'position': serializer.toJson<int>(position),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -185,11 +222,13 @@ class LocalProject extends DataClass implements Insertable<LocalProject> {
     String? id,
     String? name,
     int? colorId,
+    int? position,
     DateTime? createdAt,
   }) => LocalProject(
     id: id ?? this.id,
     name: name ?? this.name,
     colorId: colorId ?? this.colorId,
+    position: position ?? this.position,
     createdAt: createdAt ?? this.createdAt,
   );
   LocalProject copyWithCompanion(ProjectsCompanion data) {
@@ -197,6 +236,7 @@ class LocalProject extends DataClass implements Insertable<LocalProject> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       colorId: data.colorId.present ? data.colorId.value : this.colorId,
+      position: data.position.present ? data.position.value : this.position,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -207,13 +247,14 @@ class LocalProject extends DataClass implements Insertable<LocalProject> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('colorId: $colorId, ')
+          ..write('position: $position, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, colorId, createdAt);
+  int get hashCode => Object.hash(id, name, colorId, position, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -221,6 +262,7 @@ class LocalProject extends DataClass implements Insertable<LocalProject> {
           other.id == this.id &&
           other.name == this.name &&
           other.colorId == this.colorId &&
+          other.position == this.position &&
           other.createdAt == this.createdAt);
 }
 
@@ -228,12 +270,14 @@ class ProjectsCompanion extends UpdateCompanion<LocalProject> {
   final Value<String> id;
   final Value<String> name;
   final Value<int> colorId;
+  final Value<int> position;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const ProjectsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.colorId = const Value.absent(),
+    this.position = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -241,14 +285,17 @@ class ProjectsCompanion extends UpdateCompanion<LocalProject> {
     this.id = const Value.absent(),
     required String name,
     required int colorId,
+    required int position,
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : name = Value(name),
-       colorId = Value(colorId);
+       colorId = Value(colorId),
+       position = Value(position);
   static Insertable<LocalProject> custom({
     Expression<String>? id,
     Expression<String>? name,
     Expression<int>? colorId,
+    Expression<int>? position,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -256,6 +303,7 @@ class ProjectsCompanion extends UpdateCompanion<LocalProject> {
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (colorId != null) 'color_id': colorId,
+      if (position != null) 'position': position,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -265,6 +313,7 @@ class ProjectsCompanion extends UpdateCompanion<LocalProject> {
     Value<String>? id,
     Value<String>? name,
     Value<int>? colorId,
+    Value<int>? position,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -272,6 +321,7 @@ class ProjectsCompanion extends UpdateCompanion<LocalProject> {
       id: id ?? this.id,
       name: name ?? this.name,
       colorId: colorId ?? this.colorId,
+      position: position ?? this.position,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -289,6 +339,9 @@ class ProjectsCompanion extends UpdateCompanion<LocalProject> {
     if (colorId.present) {
       map['color_id'] = Variable<int>(colorId.value);
     }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -304,6 +357,7 @@ class ProjectsCompanion extends UpdateCompanion<LocalProject> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('colorId: $colorId, ')
+          ..write('position: $position, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -373,6 +427,17 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, LocalTask> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _projectIdMeta = const VerificationMeta(
     'projectId',
   );
@@ -394,6 +459,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, LocalTask> {
     createdAt,
     completedAt,
     deadline,
+    position,
     projectId,
   ];
   @override
@@ -440,6 +506,14 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, LocalTask> {
         deadline.isAcceptableOrUnknown(data['deadline']!, _deadlineMeta),
       );
     }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
     if (data.containsKey('project_id')) {
       context.handle(
         _projectIdMeta,
@@ -477,6 +551,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, LocalTask> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}deadline'],
       ),
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
       projectId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}project_id'],
@@ -497,6 +575,10 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
   final DateTime? completedAt;
   final DateTime? deadline;
 
+  /// Place in the list of its project, 0 is the top. New tasks go last,
+  /// dragging changes it.
+  final int position;
+
   /// Deleting the project deletes its tasks.
   final String projectId;
   const LocalTask({
@@ -505,6 +587,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     required this.createdAt,
     this.completedAt,
     this.deadline,
+    required this.position,
     required this.projectId,
   });
   @override
@@ -519,6 +602,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     if (!nullToAbsent || deadline != null) {
       map['deadline'] = Variable<DateTime>(deadline);
     }
+    map['position'] = Variable<int>(position);
     map['project_id'] = Variable<String>(projectId);
     return map;
   }
@@ -534,6 +618,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       deadline: deadline == null && nullToAbsent
           ? const Value.absent()
           : Value(deadline),
+      position: Value(position),
       projectId: Value(projectId),
     );
   }
@@ -549,6 +634,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       deadline: serializer.fromJson<DateTime?>(json['deadline']),
+      position: serializer.fromJson<int>(json['position']),
       projectId: serializer.fromJson<String>(json['projectId']),
     );
   }
@@ -561,6 +647,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'completedAt': serializer.toJson<DateTime?>(completedAt),
       'deadline': serializer.toJson<DateTime?>(deadline),
+      'position': serializer.toJson<int>(position),
       'projectId': serializer.toJson<String>(projectId),
     };
   }
@@ -571,6 +658,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     DateTime? createdAt,
     Value<DateTime?> completedAt = const Value.absent(),
     Value<DateTime?> deadline = const Value.absent(),
+    int? position,
     String? projectId,
   }) => LocalTask(
     id: id ?? this.id,
@@ -578,6 +666,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     createdAt: createdAt ?? this.createdAt,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
     deadline: deadline.present ? deadline.value : this.deadline,
+    position: position ?? this.position,
     projectId: projectId ?? this.projectId,
   );
   LocalTask copyWithCompanion(TasksCompanion data) {
@@ -589,6 +678,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ? data.completedAt.value
           : this.completedAt,
       deadline: data.deadline.present ? data.deadline.value : this.deadline,
+      position: data.position.present ? data.position.value : this.position,
       projectId: data.projectId.present ? data.projectId.value : this.projectId,
     );
   }
@@ -601,14 +691,22 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ..write('createdAt: $createdAt, ')
           ..write('completedAt: $completedAt, ')
           ..write('deadline: $deadline, ')
+          ..write('position: $position, ')
           ..write('projectId: $projectId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, createdAt, completedAt, deadline, projectId);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    createdAt,
+    completedAt,
+    deadline,
+    position,
+    projectId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -618,6 +716,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           other.createdAt == this.createdAt &&
           other.completedAt == this.completedAt &&
           other.deadline == this.deadline &&
+          other.position == this.position &&
           other.projectId == this.projectId);
 }
 
@@ -627,6 +726,7 @@ class TasksCompanion extends UpdateCompanion<LocalTask> {
   final Value<DateTime> createdAt;
   final Value<DateTime?> completedAt;
   final Value<DateTime?> deadline;
+  final Value<int> position;
   final Value<String> projectId;
   final Value<int> rowid;
   const TasksCompanion({
@@ -635,6 +735,7 @@ class TasksCompanion extends UpdateCompanion<LocalTask> {
     this.createdAt = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.deadline = const Value.absent(),
+    this.position = const Value.absent(),
     this.projectId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -644,9 +745,11 @@ class TasksCompanion extends UpdateCompanion<LocalTask> {
     this.createdAt = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.deadline = const Value.absent(),
+    required int position,
     required String projectId,
     this.rowid = const Value.absent(),
   }) : name = Value(name),
+       position = Value(position),
        projectId = Value(projectId);
   static Insertable<LocalTask> custom({
     Expression<String>? id,
@@ -654,6 +757,7 @@ class TasksCompanion extends UpdateCompanion<LocalTask> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? completedAt,
     Expression<DateTime>? deadline,
+    Expression<int>? position,
     Expression<String>? projectId,
     Expression<int>? rowid,
   }) {
@@ -663,6 +767,7 @@ class TasksCompanion extends UpdateCompanion<LocalTask> {
       if (createdAt != null) 'created_at': createdAt,
       if (completedAt != null) 'completed_at': completedAt,
       if (deadline != null) 'deadline': deadline,
+      if (position != null) 'position': position,
       if (projectId != null) 'project_id': projectId,
       if (rowid != null) 'rowid': rowid,
     });
@@ -674,6 +779,7 @@ class TasksCompanion extends UpdateCompanion<LocalTask> {
     Value<DateTime>? createdAt,
     Value<DateTime?>? completedAt,
     Value<DateTime?>? deadline,
+    Value<int>? position,
     Value<String>? projectId,
     Value<int>? rowid,
   }) {
@@ -683,6 +789,7 @@ class TasksCompanion extends UpdateCompanion<LocalTask> {
       createdAt: createdAt ?? this.createdAt,
       completedAt: completedAt ?? this.completedAt,
       deadline: deadline ?? this.deadline,
+      position: position ?? this.position,
       projectId: projectId ?? this.projectId,
       rowid: rowid ?? this.rowid,
     );
@@ -706,6 +813,9 @@ class TasksCompanion extends UpdateCompanion<LocalTask> {
     if (deadline.present) {
       map['deadline'] = Variable<DateTime>(deadline.value);
     }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
     if (projectId.present) {
       map['project_id'] = Variable<String>(projectId.value);
     }
@@ -723,6 +833,7 @@ class TasksCompanion extends UpdateCompanion<LocalTask> {
           ..write('createdAt: $createdAt, ')
           ..write('completedAt: $completedAt, ')
           ..write('deadline: $deadline, ')
+          ..write('position: $position, ')
           ..write('projectId: $projectId, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -999,6 +1110,7 @@ typedef $$ProjectsTableCreateCompanionBuilder = ProjectsCompanion Function({
   Value<String> id,
   required String name,
   required int colorId,
+  required int position,
   Value<DateTime> createdAt,
   Value<int> rowid,
 });
@@ -1006,6 +1118,7 @@ typedef $$ProjectsTableUpdateCompanionBuilder = ProjectsCompanion Function({
   Value<String> id,
   Value<String> name,
   Value<int> colorId,
+  Value<int> position,
   Value<DateTime> createdAt,
   Value<int> rowid,
 });
@@ -1055,6 +1168,11 @@ class $$ProjectsTableFilterComposer
 
   ColumnFilters<int> get colorId => $composableBuilder(
     column: $table.colorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1113,6 +1231,11 @@ class $$ProjectsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -1136,6 +1259,9 @@ class $$ProjectsTableAnnotationComposer
 
   GeneratedColumn<int> get colorId =>
       $composableBuilder(column: $table.colorId, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -1197,12 +1323,14 @@ class $$ProjectsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> colorId = const Value.absent(),
+                Value<int> position = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProjectsCompanion(
                 id: id,
                 name: name,
                 colorId: colorId,
+                position: position,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -1211,12 +1339,14 @@ class $$ProjectsTableTableManager
                 Value<String> id = const Value.absent(),
                 required String name,
                 required int colorId,
+                required int position,
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProjectsCompanion.insert(
                 id: id,
                 name: name,
                 colorId: colorId,
+                position: position,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -1279,6 +1409,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<DateTime> createdAt,
   Value<DateTime?> completedAt,
   Value<DateTime?> deadline,
+  required int position,
   required String projectId,
   Value<int> rowid,
 });
@@ -1288,6 +1419,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<DateTime> createdAt,
   Value<DateTime?> completedAt,
   Value<DateTime?> deadline,
+  Value<int> position,
   Value<String> projectId,
   Value<int> rowid,
 });
@@ -1345,6 +1477,11 @@ class $$TasksTableFilterComposer
 
   ColumnFilters<DateTime> get deadline => $composableBuilder(
     column: $table.deadline,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1406,6 +1543,11 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProjectsTableOrderingComposer get projectId {
     final $$ProjectsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -1455,6 +1597,9 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<DateTime> get deadline =>
       $composableBuilder(column: $table.deadline, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
 
   $$ProjectsTableAnnotationComposer get projectId {
     final $$ProjectsTableAnnotationComposer composer = $composerBuilder(
@@ -1513,6 +1658,7 @@ class $$TasksTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<DateTime?> deadline = const Value.absent(),
+                Value<int> position = const Value.absent(),
                 Value<String> projectId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion(
@@ -1521,6 +1667,7 @@ class $$TasksTableTableManager
                 createdAt: createdAt,
                 completedAt: completedAt,
                 deadline: deadline,
+                position: position,
                 projectId: projectId,
                 rowid: rowid,
               ),
@@ -1531,6 +1678,7 @@ class $$TasksTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<DateTime?> deadline = const Value.absent(),
+                required int position,
                 required String projectId,
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion.insert(
@@ -1539,6 +1687,7 @@ class $$TasksTableTableManager
                 createdAt: createdAt,
                 completedAt: completedAt,
                 deadline: deadline,
+                position: position,
                 projectId: projectId,
                 rowid: rowid,
               ),
