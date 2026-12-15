@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:micro_tasker/features/tasks/presentation/tasks_tab.dart';
 import 'package:micro_tasker/core/shared_files/cubits/navigation_cubit.dart';
 import 'package:micro_tasker/core/shared_files/widgets/main_bottom_nav_bar.dart';
-import 'package:micro_tasker/features/home/presentation/sections/app_drawer.dart';
 import 'package:micro_tasker/features/projects/presentation/projects_tab.dart';
 
 class MainScaffold extends StatefulWidget {
@@ -15,16 +14,12 @@ class MainScaffold extends StatefulWidget {
 
 class _MainScaffoldState extends State<MainScaffold> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  bool _isDrawerOpen = false;
-  void _openDrawer() => _scaffoldKey.currentState?.openDrawer();
-  void _openEndDrawer() => _scaffoldKey.currentState?.openEndDrawer();
-
   late final List<Widget> _tabs;
 
   @override
   void initState() {
     super.initState();
-    _tabs = [TasksTab(onMenuTap: _openDrawer), ProjectsTab()];
+    _tabs = [TasksTab(), ProjectsTab()];
   }
 
   @override
@@ -37,19 +32,9 @@ class _MainScaffoldState extends State<MainScaffold> {
       backgroundColor: scheme.onSurface,
 
       // ────────────────────────────────────────────────────────────
-      // App drawer
-      // ────────────────────────────────────────────────────────────
-      drawer: const AppDrawer(),
-      endDrawer: const AppDrawer(),
-      onEndDrawerChanged: (isOpen) => setState(() => _isDrawerOpen = isOpen),
-
-      // ────────────────────────────────────────────────────────────
       // Bottom nav bar (small screens only)
       // ────────────────────────────────────────────────────────────
-      bottomNavigationBar: MainBottomNavBar(
-        onMenuTap: _openEndDrawer,
-        isMenuOpen: _isDrawerOpen,
-      ),
+      bottomNavigationBar: MainBottomNavBar(),
 
       // ────────────────────────────────────────────────────────────
       // Body (rail on wide screens + tabs)

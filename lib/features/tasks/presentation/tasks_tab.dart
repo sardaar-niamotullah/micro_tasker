@@ -15,14 +15,11 @@ import 'package:micro_tasker/features/tasks/presentation/sections/widgets/create
 import 'package:micro_tasker/features/tasks/presentation/sections/widgets/projects_bar.dart';
 
 class TasksTab extends StatelessWidget {
-  const new({super.key, required this.onMenuTap});
-
-  final VoidCallback onMenuTap;
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // Each task tile shows its project's name and color.
     final projects = context.select((ProjectBloc b) => b.projects);
 
     return BlocConsumer<TaskBloc, TaskState>(
@@ -79,6 +76,7 @@ class TasksTab extends StatelessWidget {
             const FloatingActionButtonWrapper(
               actionButton: CreateNewTaskButton(),
             ),
+            // TrackingModeSwitchButton()
           ],
         );
       },

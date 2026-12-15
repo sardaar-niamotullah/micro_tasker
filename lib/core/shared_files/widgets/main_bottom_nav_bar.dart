@@ -1,23 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:micro_tasker/core/shared_files/widgets/bottom_nav_bar_icon.dart';
 import 'package:micro_tasker/features/settings/presentation/settings_bottom_sheet.dart';
 import 'package:tailwind_breakpoints/tailwind_breakpoints.dart';
 import 'package:micro_tasker/core/constants/asset_paths.dart';
 import 'package:micro_tasker/core/shared_files/cubits/navigation_cubit.dart';
 import 'package:micro_tasker/core/utils/text_utils.dart';
-import 'package:micro_tasker/features/home/presentation/sections/widgets/bottom_nav_bar_icon.dart';
 
 class MainBottomNavBar extends StatelessWidget {
-  const new({super.key, required this.onMenuTap, required this.isMenuOpen});
-
-  final VoidCallback onMenuTap;
-  final bool isMenuOpen;
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final tabIndex = context.watch<NavigationCubit>().currentIndex;
-    final currentIndex = isMenuOpen ? 2 : tabIndex;
+    final currentIndex = tabIndex;
 
     return Material(
       color: scheme.onSurface,
