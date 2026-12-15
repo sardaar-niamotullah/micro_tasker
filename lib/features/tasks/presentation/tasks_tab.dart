@@ -6,7 +6,6 @@ import 'package:micro_tasker/core/shared_files/widgets/action_page_icon.dart';
 import 'package:micro_tasker/core/shared_files/widgets/custom_app_bar.dart';
 import 'package:micro_tasker/core/shared_files/widgets/floating_action_button_wrapper.dart';
 import 'package:micro_tasker/core/shared_files/widgets/hero_image_background_layer.dart';
-import 'package:micro_tasker/core/shared_files/widgets/liquid_glass_nav_bar.dart';
 import 'package:micro_tasker/core/utils/container_design_utils.dart';
 import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
 import 'package:micro_tasker/features/tasks/bloc/task_bloc.dart';
@@ -14,7 +13,6 @@ import 'package:micro_tasker/features/tasks/data/models/task_model.dart';
 import 'package:micro_tasker/features/tasks/presentation/sections/tasks_list.dart';
 import 'package:micro_tasker/features/tasks/presentation/sections/widgets/create_new_task_button.dart';
 import 'package:micro_tasker/features/tasks/presentation/sections/widgets/projects_bar.dart';
-import 'package:tailwind_breakpoints/tailwind_breakpoints.dart';
 
 class TasksTab extends StatelessWidget {
   const new({super.key});
@@ -75,24 +73,8 @@ class TasksTab extends StatelessWidget {
                 ],
               ),
             ),
-            // const FloatingActionButtonWrapper(
-            //   actionButton: CreateNewTaskButton(),
-            // ),
-
-            Positioned.fill(
-              child: Align(
-                alignment: .bottomCenter,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: Breakpoints.lg),
-                  child: Align(
-                    alignment: .bottomRight,
-                    child: Padding(
-                      padding: .only(right: 16, left: 16, bottom: 24),
-                      child: LiquidGlassNavBar(),
-                    ),
-                  ),
-                ),
-              ),
+            const FloatingActionButtonWrapper(
+              actionButton: CreateNewTaskButton(),
             ),
           ],
         );
