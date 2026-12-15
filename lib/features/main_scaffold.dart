@@ -30,15 +30,7 @@ class _MainScaffoldState extends State<MainScaffold> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: scheme.onSurface,
-
-      // ────────────────────────────────────────────────────────────
-      // Bottom nav bar (small screens only)
-      // ────────────────────────────────────────────────────────────
       bottomNavigationBar: MainBottomNavBar(),
-
-      // ────────────────────────────────────────────────────────────
-      // Body (rail on wide screens + tabs)
-      // ────────────────────────────────────────────────────────────
       body: IndexedStack(index: currentIndex, children: _tabs),
     );
   }
