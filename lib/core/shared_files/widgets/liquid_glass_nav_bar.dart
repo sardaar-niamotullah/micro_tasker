@@ -53,6 +53,7 @@ class LiquidGlassNavBar extends StatelessWidget {
                         child: MouseRegion(
                           cursor: SystemMouseCursors.click,
                           child: GestureDetector(
+                            behavior: .opaque,
                             onTap: () {
                               if (index == 2) {
                                 showModalBottomSheet(
@@ -70,7 +71,6 @@ class LiquidGlassNavBar extends StatelessWidget {
                               );
                             },
                             child: _Label(
-                              context: context,
                               iconPath: _tabs[index],
                               active: index == selectedIndex,
                               activeColor: scheme.primary,
@@ -98,37 +98,38 @@ class _Label extends StatelessWidget {
     required this.active,
     required this.activeColor,
     required this.inactiveColor,
-    required this.context,
   });
 
   final String iconPath;
   final bool active;
   final Color activeColor;
   final Color inactiveColor;
-  final BuildContext context;
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     final targetColor = active ? activeColor : inactiveColor;
 
-    return Padding(
-      padding: const .symmetric(vertical: 6, horizontal: 12),
-      child: AnimatedScale(
-        scale: active ? 1.05 : 1.0,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutBack,
-        child: TweenAnimationBuilder<Color?>(
-          tween: ColorTween(end: targetColor),
+    return SizedBox(
+      height: 48,
+      width: .infinity,
+      child: Center(
+        child: AnimatedScale(
+          scale: active ? 1.05 : 1.0,
           duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          builder: (context, color, child) {
-            return SvgPicture.asset(
-              iconPath,
-              width: 24,
-              height: 24,
-              colorFilter: ColorFilter.mode(color ?? targetColor, .srcIn),
-            );
-          },
+          curve: Curves.easeOutBack,
+          child: TweenAnimationBuilder<Color?>(
+            tween: ColorTween(end: targetColor),
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            builder: (context, color, child) {
+              return SvgPicture.asset(
+                iconPath,
+                width: 26,
+                height: 26,
+                colorFilter: ColorFilter.mode(color ?? targetColor, .srcIn),
+              );
+            },
+          ),
         ),
       ),
     );

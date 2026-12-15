@@ -20,8 +20,8 @@ class CreateNewButton extends StatelessWidget {
         mouseCursor: SystemMouseCursors.click,
         customBorder: CircleBorder(),
         child: Ink(
-          height: 48,
-          width: 48,
+          height: 56,
+          width: 56,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: .topLeft,
@@ -32,8 +32,8 @@ class CreateNewButton extends StatelessWidget {
           ),
           child: Center(
             child: SvgPicture.asset(
-              height: 36,
-              width: 36,
+              width: 40,
+              height: 40,
               AssetPaths.add,
               colorFilter: .mode(AppTheme.white, .srcIn),
             ),

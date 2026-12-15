@@ -1,4 +1,3 @@
-// lib/features/tasks/presentation/sections/widgets/projects_bar.dart
 import 'dart:math' show min;
 
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +40,7 @@ class ProjectsBar extends StatelessWidget {
             margin: .symmetric(
               horizontal: context.md ? ContainerDesignUtils.margin : 0,
             ),
-            padding: const .symmetric(horizontal: 8, vertical: 8),
+            padding: const .symmetric(horizontal: 8),
             decoration: BoxDecoration(
               color: scheme.onSurface,
               borderRadius: context.md ? ContainerDesignUtils.allRadius : null,
@@ -84,13 +83,7 @@ class ProjectsBar extends StatelessWidget {
                                       project.name,
                                       maxLines: 1,
                                       overflow: .ellipsis,
-                                      style: isActive
-                                          ? TextUtils.paragraphBold(context)
-                                          : TextUtils.paragraphBold(
-                                              context,
-                                              color: scheme.onTertiary
-                                                  .withValues(alpha: .7),
-                                            ),
+                                      style: TextUtils.title3(context),
                                     ),
                                   ),
                                 ),
@@ -102,7 +95,7 @@ class ProjectsBar extends StatelessWidget {
                                     color: isActive
                                         ? ProjectColors.colors[project.colorId]
                                         : null,
-                                    borderRadius: BorderRadius.circular(3),
+                                    borderRadius: .circular(3),
                                   ),
                                 ),
                               ],
