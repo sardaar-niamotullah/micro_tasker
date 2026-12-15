@@ -7,12 +7,12 @@ import 'package:micro_tasker/core/shared_files/widgets/custom_app_bar.dart';
 import 'package:micro_tasker/core/shared_files/widgets/floating_action_button_wrapper.dart';
 import 'package:micro_tasker/core/shared_files/widgets/hero_image_background_layer.dart';
 import 'package:micro_tasker/core/utils/container_design_utils.dart';
-import 'package:micro_tasker/core/utils/sliver_scroll_max_width_box.dart';
 import 'package:micro_tasker/features/projects/bloc/project_bloc.dart';
 import 'package:micro_tasker/features/tasks/bloc/task_bloc.dart';
 import 'package:micro_tasker/features/tasks/data/models/task_model.dart';
 import 'package:micro_tasker/features/tasks/presentation/sections/tasks_list.dart';
 import 'package:micro_tasker/features/tasks/presentation/sections/widgets/create_new_task_button.dart';
+import 'package:micro_tasker/features/tasks/presentation/sections/widgets/projects_bar.dart';
 
 class TasksTab extends StatelessWidget {
   const new({super.key, required this.onMenuTap});
@@ -53,15 +53,13 @@ class TasksTab extends StatelessWidget {
                   Expanded(
                     child: Container(
                       clipBehavior: .hardEdge,
-                      padding: .symmetric(
-                        horizontal: ContainerDesignUtils.padding,
-                      ),
                       decoration: BoxDecoration(
                         color: scheme.surface,
                         borderRadius: ContainerDesignUtils.topRadius,
                       ),
-                      child: SliverScrollMaxWidthBox(
+                      child: CustomScrollView(
                         slivers: [
+                          const ProjectsBar(),
                           SliverToBoxAdapter(child: const SizedBox(height: 16)),
                           TasksList(
                             tasks: tasks,
