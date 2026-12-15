@@ -35,7 +35,7 @@ class AddOrUpdateProjectDialog extends StatelessWidget {
         listener: (context, state) => context.pop(),
         child: DialogBoxWrapper(
           title: project == null ? 'Add project' : 'Update project',
-          iconPath: AssetPaths.penLine,
+          iconPath: AssetPaths.editPen,
           content: BlocBuilder<ProjectFormCubit, ProjectFormState>(
             builder: (context, formState) {
               final formCubit = context.read<ProjectFormCubit>();

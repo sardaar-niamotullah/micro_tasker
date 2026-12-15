@@ -72,7 +72,7 @@ class TasksList extends StatelessWidget {
       itemCount: tasks.length,
       itemBuilder: (context, i) => Container(
         margin: .only(bottom: 8),
-        padding: const .symmetric(horizontal: 16),
+        padding: const .only(left: 8, right: 16),
         child: TaskInfoTile(
           task: tasks[i],
           project: projectsById[tasks[i].projectId],

@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:micro_tasker/core/constants/project_colors.dart';
 import 'package:micro_tasker/core/shared_files/bottom_sheet/bottom_sheet_wrapper.dart';
+import 'package:micro_tasker/core/shared_files/buttons/cancel_button.dart';
 import 'package:micro_tasker/core/shared_files/buttons/primary_button.dart';
 import 'package:micro_tasker/core/utils/text_utils.dart';
 import 'package:micro_tasker/features/projects/data/models/project_model.dart';
@@ -58,20 +59,32 @@ class _PickProjectBottomSheetState extends State<PickProjectBottomSheet> {
               children: [
                 for (final p in widget.projects)
                   Row(
-                    mainAxisAlignment: .center,
                     children: [
+                      const SizedBox(width: 64),
                       Container(
-                        width: 14,
-                        height: 14,
+                        padding: .all(2),
                         decoration: BoxDecoration(
                           shape: .circle,
-                          color: colors[p.colorId],
+                          color: colors[p.colorId].withValues(alpha: .5),
+                        ),
+                        child: Container(
+                          width: 16,
+                          height: 16,
+                          decoration: BoxDecoration(
+                            shape: .circle,
+                            color: colors[p.colorId],
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(p.name, maxLines: 1, overflow: .ellipsis),
+                      const Spacer(),
+                      Text(
+                        p.name,
+                        style: TextUtils.title3(context),
+                        textAlign: .right,
+                        maxLines: 1,
+                        overflow: .ellipsis,
                       ),
+                      const SizedBox(width: 64),
                     ],
                   ),
               ],
@@ -79,9 +92,24 @@ class _PickProjectBottomSheetState extends State<PickProjectBottomSheet> {
           ),
         ),
         const SizedBox(height: 16),
-        PrimaryButton(
-          title: 'Done',
-          onPressed: () => context.pop(widget.projects[selectedIndex]),
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: CancelButton(
+                enable: true,
+                isCupertinoVersion: true,
+                onPressed: () => context.pop(),
+              ),
+            ),
+            Expanded(
+              flex: 3,
+              child: PrimaryButton(
+                title: 'Done',
+                onPressed: () => context.pop(widget.projects[selectedIndex]),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
       ],

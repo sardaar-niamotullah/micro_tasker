@@ -31,46 +31,57 @@ class TaskInfoTile extends StatelessWidget {
         ? ProjectColors.colors[project!.colorId]
         : scheme.onTertiary;
 
-    return Container(
-      padding: .symmetric(
-        horizontal: ContainerDesignUtils.padding,
-        vertical: ContainerDesignUtils.halfPadding,
-      ),
-      decoration: BoxDecoration(
-        color: tileColor,
-        borderRadius: ContainerDesignUtils.allRadius,
-      ),
-      child: Row(
-        children: [
-          CustomCheckbox(task: task, projectColor: projectColor),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              task.name,
-              style: TextUtils.paragraphBold(context),
-              maxLines: 1,
-              overflow: .ellipsis,
+    return Row(
+      children: [
+        Icon(
+          Icons.drag_indicator_rounded,
+          color: scheme.onTertiary.withValues(alpha: .7),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Container(
+            padding: .symmetric(
+              horizontal: ContainerDesignUtils.padding,
+              vertical: ContainerDesignUtils.halfPadding,
+            ),
+            decoration: BoxDecoration(
+              color: tileColor,
+              borderRadius: ContainerDesignUtils.allRadius,
+            ),
+            child: Row(
+              children: [
+                CustomCheckbox(task: task, projectColor: projectColor),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    task.name,
+                    style: TextUtils.paragraphBold(context),
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                ActionButton(
+                  iconPath: AssetPaths.penLine,
+                  iconColor: scheme.primary,
+                  onTap: () => showDialog(
+                    context: context,
+                    builder: (_) => AddOrUpdateTaskDialog(task: task),
+                  ),
+                ),
+                const SizedBox(width: 2),
+                ActionButton(
+                  iconSize: 20,
+                  iconColor: scheme.error,
+                  iconPath: AssetPaths.delete,
+                  onTap: () =>
+                      context.read<TaskBloc>().add(DeleteTasksRequested(task)),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 16),
-          ActionButton(
-            iconPath: AssetPaths.penLine,
-            iconColor: scheme.primary,
-            onTap: () => showDialog(
-              context: context,
-              builder: (_) => AddOrUpdateTaskDialog(task: task),
-            ),
-          ),
-          const SizedBox(width: 2),
-          ActionButton(
-            iconSize: 20,
-            iconColor: scheme.error,
-            iconPath: AssetPaths.delete,
-            onTap: () =>
-                context.read<TaskBloc>().add(DeleteTasksRequested(task)),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
