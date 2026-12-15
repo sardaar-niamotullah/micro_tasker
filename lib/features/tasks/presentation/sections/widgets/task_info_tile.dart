@@ -1,3 +1,4 @@
+// lib/features/tasks/presentation/sections/widgets/task_info_tile.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:micro_tasker/core/constants/asset_paths.dart';
@@ -45,45 +46,56 @@ class TaskInfoTile extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Expanded(
-          child: Container(
-            padding: .symmetric(
-              horizontal: ContainerDesignUtils.padding,
-              vertical: ContainerDesignUtils.halfPadding,
-            ),
-            decoration: BoxDecoration(
-              color: tileColor,
+          // Tapping anywhere on the tile toggles the task. The edit and delete
+          // buttons handle their own taps.
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () =>
+                  context.read<TaskBloc>().add(ToggleTaskRequested(task)),
               borderRadius: ContainerDesignUtils.allRadius,
-            ),
-            child: Row(
-              children: [
-                CustomCheckbox(task: task, projectColor: projectColor),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    task.name,
-                    style: TextUtils.paragraphBold(context),
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                  ),
+              child: Ink(
+                padding: .symmetric(
+                  horizontal: ContainerDesignUtils.padding,
+                  vertical: ContainerDesignUtils.halfPadding,
                 ),
-                const SizedBox(width: 16),
-                ActionButton(
-                  iconPath: AssetPaths.penLine,
-                  iconColor: scheme.primary,
-                  onTap: () => showDialog(
-                    context: context,
-                    builder: (_) => AddOrUpdateTaskDialog(task: task),
-                  ),
+                decoration: BoxDecoration(
+                  color: tileColor,
+                  borderRadius: ContainerDesignUtils.allRadius,
                 ),
-                const SizedBox(width: 2),
-                ActionButton(
-                  iconSize: 20,
-                  iconColor: scheme.error,
-                  iconPath: AssetPaths.delete,
-                  onTap: () =>
-                      context.read<TaskBloc>().add(DeleteTasksRequested(task)),
+                child: Row(
+                  children: [
+                    CustomCheckbox(task: task, projectColor: projectColor),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        task.name,
+                        style: TextUtils.paragraphBold(context),
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    ActionButton(
+                      iconPath: AssetPaths.penLine,
+                      iconColor: scheme.primary,
+                      onTap: () => showDialog(
+                        context: context,
+                        builder: (_) => AddOrUpdateTaskDialog(task: task),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    ActionButton(
+                      iconSize: 20,
+                      iconColor: scheme.error,
+                      iconPath: AssetPaths.delete,
+                      onTap: () => context.read<TaskBloc>().add(
+                        DeleteTasksRequested(task),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

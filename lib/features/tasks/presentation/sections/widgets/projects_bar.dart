@@ -1,3 +1,6 @@
+// lib/features/tasks/presentation/sections/widgets/projects_bar.dart
+import 'dart:math' show min;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:micro_tasker/core/constants/project_colors.dart';
@@ -43,54 +46,76 @@ class ProjectsBar extends StatelessWidget {
               color: scheme.onSurface,
               borderRadius: context.md ? ContainerDesignUtils.allRadius : null,
             ),
-            child: ListView.separated(
-              scrollDirection: .horizontal,
-              itemCount: projects.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, i) {
-                final project = projects[i];
-                final isActive = project.id == activeProjectId;
-                final color = ProjectColors.colors[project.colorId];
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const gap = 8.0;
+                // Up to three projects share the full width. From the fourth
+                // project on, the bar scrolls and shows three at a time.
+                final visibleCount = min(projects.length, 3);
+                final itemWidth =
+                    (constraints.maxWidth - gap * (visibleCount - 1)) /
+                    visibleCount;
 
-                return Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () =>
-                        context.read<ActiveProjectCubit>().select(project.id),
-                    borderRadius: ContainerDesignUtils.allRadius,
-                    child: Ink(
-                      padding: const .symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: isActive ? color.withValues(alpha: .2) : null,
-                        borderRadius: ContainerDesignUtils.allRadius,
-                      ),
-                      child: Row(
-                        mainAxisSize: .min,
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
+                return ListView.separated(
+                  scrollDirection: .horizontal,
+                  itemCount: projects.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: gap),
+                  itemBuilder: (context, i) {
+                    final project = projects[i];
+                    final isActive = project.id == activeProjectId;
+                    final color = ProjectColors.colors[project.colorId];
+
+                    return SizedBox(
+                      width: itemWidth,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => context
+                              .read<ActiveProjectCubit>()
+                              .select(project.id),
+                          borderRadius: ContainerDesignUtils.allRadius,
+                          child: Ink(
+                            padding: const .symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              shape: .circle,
-                              color: color,
+                              color: isActive
+                                  ? color.withValues(alpha: .2)
+                                  : null,
+                              borderRadius: ContainerDesignUtils.allRadius,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: .center,
+                              children: [
+                                Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    shape: .circle,
+                                    color: color,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    project.name,
+                                    maxLines: 1,
+                                    overflow: .ellipsis,
+                                    style: isActive
+                                        ? TextUtils.paragraphBold(context)
+                                        : TextUtils.paragraphBold(
+                                            context,
+                                            color: scheme.onTertiary.withValues(
+                                              alpha: .7,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            project.name,
-                            style: isActive
-                                ? TextUtils.paragraphBold(context)
-                                : TextUtils.paragraphBold(
-                                    context,
-                                    color: scheme.onTertiary.withValues(
-                                      alpha: .7,
-                                    ),
-                                  ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 );
               },
             ),
