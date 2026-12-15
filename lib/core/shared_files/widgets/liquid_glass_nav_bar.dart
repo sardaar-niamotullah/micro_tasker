@@ -20,73 +20,73 @@ class LiquidGlassNavBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final selectedIndex = context.watch<NavigationCubit>().currentIndex;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.onSurface,
-        borderRadius: .circular(100),
-      ),
-      padding: const .symmetric(horizontal: 16, vertical: 8),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final segmentWidth = constraints.maxWidth / count;
+    return Material(
+      color: scheme.onSurface,
+      borderRadius: .circular(100),
+      clipBehavior: .antiAlias,
+      child: Padding(
+        padding: const .symmetric(horizontal: 16, vertical: 8),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final segmentWidth = constraints.maxWidth / count;
 
-          return Stack(
-            children: [
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 150),
-                curve: Curves.easeInOut,
-                left: segmentWidth * selectedIndex,
-                top: 0,
-                bottom: 0,
-                width: segmentWidth,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: scheme.surface,
-                    borderRadius: .circular(100),
-                    // ContainerDesignUtils.allRadius,
+            return Stack(
+              children: [
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  left: segmentWidth * selectedIndex,
+                  top: 0,
+                  bottom: 0,
+                  width: segmentWidth,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: scheme.surface,
+                      borderRadius: .circular(100),
+                    ),
                   ),
                 ),
-              ),
-              Row(
-                children: [
-                  for (var index = 0; index < _tabs.length; index++)
-                    Expanded(
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: InkWell(
-                          borderRadius: .circular(100),
-                          onTap: () {
-                            if (index == 2) {
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                useSafeArea: true,
-                                builder: (context) =>
-                                    const SettingsBottomSheet(),
+                Row(
+                  children: [
+                    for (var index = 0; index < _tabs.length; index++)
+                      Expanded(
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: GestureDetector(
+                            onTap: () {
+                              if (index == 2) {
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  useSafeArea: true,
+                                  builder: (context) =>
+                                      const SettingsBottomSheet(),
+                                );
+                                return;
+                              }
+
+                              context.read<NavigationCubit>().navigateTo(
+                                NavigationTab.values[index],
                               );
-                              return;
-                            }
-                            context.read<NavigationCubit>().navigateTo(
-                              NavigationTab.values[index],
-                            );
-                          },
-                          child: _Label(
-                            context: context,
-                            iconPath: _tabs[index],
-                            active: index == selectedIndex,
-                            activeColor: scheme.primary,
-                            inactiveColor: scheme.onTertiary.withValues(
-                              alpha: .9,
+                            },
+                            child: _Label(
+                              context: context,
+                              iconPath: _tabs[index],
+                              active: index == selectedIndex,
+                              activeColor: scheme.primary,
+                              inactiveColor: scheme.onTertiary.withValues(
+                                alpha: .9,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-            ],
-          );
-        },
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -111,13 +111,25 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final targetColor = active ? activeColor : inactiveColor;
 
-    return Ink(
+    return Padding(
       padding: const .symmetric(vertical: 6, horizontal: 12),
-      child: SvgPicture.asset(
-        iconPath,
-        width: 24,
-        height: 24,
-        colorFilter: ColorFilter.mode(targetColor, .srcIn),
+      child: AnimatedScale(
+        scale: active ? 1.05 : 1.0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutBack,
+        child: TweenAnimationBuilder<Color?>(
+          tween: ColorTween(end: targetColor),
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+          builder: (context, color, child) {
+            return SvgPicture.asset(
+              iconPath,
+              width: 24,
+              height: 24,
+              colorFilter: ColorFilter.mode(color ?? targetColor, .srcIn),
+            );
+          },
+        ),
       ),
     );
   }
